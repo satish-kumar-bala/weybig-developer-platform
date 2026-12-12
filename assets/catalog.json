@@ -1,0 +1,1272 @@
+{
+  "tools": [
+    {
+      "id": "tool-agents",
+      "name": "Hugging Face Agents Course",
+      "detail": "Free Agents Course; some hosted models have usage limits. Use mock responses for the core challenge.",
+      "url": "https://huggingface.co/learn/agents-course/en/unit0/introduction",
+      "enabled": true,
+      "provider": "hugging-face"
+    },
+    {
+      "id": "tool-software",
+      "name": "GitHub Copilot Free",
+      "detail": "Copilot Free for eligible individual accounts, with usage limits; a local editor and tests also work.",
+      "url": "https://docs.github.com/en/copilot/get-started/plans",
+      "enabled": true,
+      "provider": "github"
+    },
+    {
+      "id": "tool-robotics",
+      "name": "Webots",
+      "detail": "Webots open-source desktop simulation; a compatible computer is needed.",
+      "url": "https://cyberbotics.com/",
+      "enabled": true,
+      "provider": "cyberbotics"
+    },
+    {
+      "id": "tool-aviation",
+      "name": "PX4 simulation",
+      "detail": "Open-source software-in-the-loop simulation; use a desktop and virtual vehicle.",
+      "url": "https://docs.px4.io/main/en/simulation/",
+      "enabled": true,
+      "provider": "px4"
+    },
+    {
+      "id": "tool-space",
+      "name": "Copernicus Browser and data",
+      "detail": "Free access to Sentinel data; registration and service quotas apply for some access methods.",
+      "url": "https://dataspace.copernicus.eu/",
+      "enabled": true,
+      "provider": "copernicus-data-space-ecosystem"
+    },
+    {
+      "id": "tool-energy",
+      "name": "EnergyPlus",
+      "detail": "Open-source building energy simulation on a desktop.",
+      "url": "https://github.com/NatLabRockies/EnergyPlus",
+      "enabled": true,
+      "provider": "us-department-of-energy--energyplus"
+    },
+    {
+      "id": "tool-agriculture",
+      "name": "FAOSTAT",
+      "detail": "FAOSTAT offers free agricultural data; use a downloaded dataset and cite its source.",
+      "url": "https://faostat.fao.org/",
+      "enabled": true,
+      "provider": "fao"
+    },
+    {
+      "id": "tool-electronics",
+      "name": "KiCad",
+      "detail": "Open-source electronics design software; schematic work can be completed without buying hardware.",
+      "url": "https://www.kicad.org/",
+      "enabled": true,
+      "provider": "kicad"
+    },
+    {
+      "id": "tool-blockchain",
+      "name": "Ethereum test networks",
+      "detail": "Free developer guides and public test networks. Use test ETH only; faucets may impose limits.",
+      "url": "https://ethereum.org/en/developers/docs/networks/",
+      "enabled": true,
+      "provider": "ethereum-developer-community"
+    },
+    {
+      "id": "tool-automation",
+      "name": "Node-RED",
+      "detail": "Open-source visual workflow editor running locally; hosted services are optional.",
+      "url": "https://nodered.org/",
+      "enabled": true,
+      "provider": "openjs-foundation--node-red"
+    },
+    {
+      "id": "tool-vision",
+      "name": "OpenCV",
+      "detail": "Open-source computer vision library; local execution with sample images avoids hosted inference fees.",
+      "url": "https://opencv.org/about/",
+      "enabled": true,
+      "provider": "opencv"
+    },
+    {
+      "id": "tool-security",
+      "name": "OWASP ASVS",
+      "detail": "Free application security verification standard; use the checklist to review your own project.",
+      "url": "https://owasp.org/www-project-application-security-verification-standard/",
+      "enabled": true,
+      "provider": "owasp-foundation"
+    },
+    {
+      "id": "tool-science",
+      "name": "Open Science Framework",
+      "detail": "OSF supports free research projects and preregistration; check storage limits before uploading datasets.",
+      "url": "https://www.cos.io/products/osf",
+      "enabled": true,
+      "provider": "center-for-open-science"
+    },
+    {
+      "id": "tool-business",
+      "name": "Startup School",
+      "detail": "Startup School provides free online startup education; participation carries no funding commitment.",
+      "url": "https://www.startupschool.org/",
+      "enabled": true,
+      "provider": "y-combinator"
+    },
+    {
+      "id": "weybig-alerts",
+      "name": "Lab: set a temperature alert",
+      "detail": "A small experiment inside this app. No internet or account needed.",
+      "lab": "automation",
+      "enabled": true,
+      "provider": "weybig"
+    },
+    {
+      "id": "solana",
+      "name": "Solana Foundation",
+      "detail": "Local test validator and devnet development resources; public RPC is rate-limited.",
+      "url": "https://solana.com/developers/docs/references/clusters",
+      "enabled": true,
+      "provider": "solana-foundation"
+    },
+    {
+      "id": "xrpl",
+      "name": "XRPL developer community",
+      "detail": "Test networks and faucet-funded test accounts.",
+      "url": "https://xrpl.org/resources/dev-tools/xrp-faucets",
+      "enabled": true,
+      "provider": "xrpl-developer-community"
+    },
+    {
+      "id": "stellar",
+      "name": "Stellar Development Foundation",
+      "detail": "Testnet and Friendbot for testing with test balances.",
+      "url": "https://developers.stellar.org/docs/networks",
+      "enabled": true,
+      "provider": "stellar-development-foundation"
+    },
+    {
+      "id": "gazebo",
+      "name": "Gazebo",
+      "detail": "Open-source desktop robotics simulation for more advanced cohorts.",
+      "url": "https://gazebosim.org/libs/sim/",
+      "enabled": true,
+      "provider": "gazebo"
+    },
+    {
+      "id": "gmat",
+      "name": "NASA",
+      "detail": "GMAT mission-analysis software for a desktop space track.",
+      "url": "https://software.nasa.gov/software/GSC-19640-1",
+      "enabled": true,
+      "provider": "nasa"
+    },
+    {
+      "id": "wokwi",
+      "name": "Wokwi",
+      "detail": "Browser electronics simulation. Its personal plan has usage conditions; verify commercial classroom or embedded use separately.",
+      "url": "https://wokwi.com/pricing",
+      "enabled": true,
+      "provider": "wokwi"
+    },
+    {
+      "id": "ms-agents",
+      "name": "Microsoft",
+      "detail": "Free AI Agents for Beginners course; some exercises using hosted models require credentials or paid services.",
+      "url": "https://github.com/microsoft/ai-agents-for-beginners",
+      "enabled": true,
+      "provider": "microsoft"
+    },
+    {
+      "id": "kaggle",
+      "name": "Kaggle",
+      "detail": "Public notebooks and datasets for ML and evaluation. Check dataset licenses and compute quotas separately.",
+      "url": "https://www.kaggle.com/code",
+      "enabled": true,
+      "provider": "kaggle"
+    },
+    {
+      "id": "weybig-edi2",
+      "name": "Vexel EDI2 (Weybig)",
+      "detail": "Weybig's video editor for Windows: cut, captions and 9:16 reels. See the page for the current free offer.",
+      "url": "https://weybig.com/edi2",
+      "enabled": true,
+      "provider": "weybig"
+    },
+    {
+      "id": "weybig-ekko",
+      "name": "Ekko (Weybig)",
+      "detail": "Weybig's AI employee for CRM, leads, calls and follow-up email. Leads and CRM stay in Ekko.",
+      "url": "https://weybig.com/ekko",
+      "enabled": true,
+      "provider": "weybig"
+    },
+    {
+      "id": "weybig-ads-lab",
+      "name": "Lab: pick the winning ad",
+      "detail": "A small experiment inside this app. No internet or account needed.",
+      "lab": "ads",
+      "enabled": true,
+      "provider": "weybig"
+    },
+    {
+      "id": "mkt-skillshop",
+      "name": "Google Skillshop",
+      "detail": "Free Google Ads and Google Analytics courses and certificates. Needs a Google account.",
+      "url": "https://skillshop.withgoogle.com/",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-blueprint",
+      "name": "Meta Blueprint",
+      "detail": "Free courses on Facebook and Instagram marketing and ads.",
+      "url": "https://www.facebook.com/business/learn",
+      "enabled": true,
+      "provider": "meta"
+    },
+    {
+      "id": "mkt-hubspot",
+      "name": "HubSpot Academy",
+      "detail": "Free courses on content, social media, email and inbound marketing. Needs a free account.",
+      "url": "https://academy.hubspot.com/",
+      "enabled": true,
+      "provider": "hubspot"
+    },
+    {
+      "id": "mkt-seo-guide",
+      "name": "Google SEO Starter Guide",
+      "detail": "Google's own free guide to how search works and how to help people find a page.",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-trends",
+      "name": "Google Trends",
+      "detail": "Free. Compare what people search for, by place and time.",
+      "url": "https://trends.google.com/",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-ad-library",
+      "name": "Meta Ad Library",
+      "detail": "Free. See the ads any page is running on Facebook and Instagram.",
+      "url": "https://www.facebook.com/ads/library/",
+      "enabled": true,
+      "provider": "meta"
+    },
+    {
+      "id": "mkt-ads-transparency",
+      "name": "Google Ads Transparency Center",
+      "detail": "Free. See the ads an advertiser runs on Google and YouTube.",
+      "url": "https://adstransparency.google.com/",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-canva",
+      "name": "Canva",
+      "detail": "Free plan for posters, posts and thumbnails. Some templates and elements are paid.",
+      "url": "https://www.canva.com/",
+      "enabled": true,
+      "provider": "canva"
+    },
+    {
+      "id": "mkt-youtube",
+      "name": "YouTube Creators",
+      "detail": "Free lessons from YouTube on making, posting and growing videos.",
+      "url": "https://www.youtube.com/creators/",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-linkedin",
+      "name": "LinkedIn Marketing Labs",
+      "detail": "Free LinkedIn courses on posts, pages and ads.",
+      "url": "https://training.marketing.linkedin.com/",
+      "enabled": true,
+      "provider": "linkedin"
+    },
+    {
+      "id": "mkt-looker",
+      "name": "Looker Studio",
+      "detail": "Free dashboards from spreadsheets and other data. Needs a Google account.",
+      "url": "https://lookerstudio.google.com/",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-ga-demo",
+      "name": "Google Analytics demo account",
+      "detail": "Free. Practise on real website data from Google's demo account.",
+      "url": "https://support.google.com/analytics/answer/6367342",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-forms",
+      "name": "Google Forms",
+      "detail": "Free sign-up and feedback forms. Needs a Google account.",
+      "url": "https://www.google.com/forms/about/",
+      "enabled": true,
+      "provider": "google"
+    },
+    {
+      "id": "mkt-whatsapp",
+      "name": "WhatsApp Business app",
+      "detail": "Free app for a business profile, quick replies and labels.",
+      "url": "https://whatsappbusiness.com/products/business-app/",
+      "enabled": true,
+      "provider": "meta"
+    },
+    {
+      "id": "mkt-semrush",
+      "name": "Semrush Academy",
+      "detail": "Free SEO and content marketing courses. Needs a free account.",
+      "url": "https://www.semrush.com/academy/",
+      "enabled": true,
+      "provider": "semrush"
+    },
+    {
+      "id": "mkt-mailchimp",
+      "name": "Mailchimp marketing library",
+      "detail": "Free guides on email marketing, newsletters and audiences.",
+      "url": "https://mailchimp.com/resources/",
+      "enabled": true,
+      "provider": "mailchimp"
+    },
+    {
+      "id": "weybig-notes-lab",
+      "name": "Lab: find the right note",
+      "detail": "A small experiment inside this app. No internet or account needed.",
+      "lab": "retrieval",
+      "enabled": true,
+      "provider": "weybig"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "agents",
+      "name": "Agentic AI",
+      "title": "Choose a tool",
+      "body": "An agent can choose a tool, read its result and decide whether to continue. Give a document-search agent a small, read-only collection and ask it to show the passage supporting its answer.",
+      "question": "Which result lets a reviewer verify the answer?",
+      "choices": [
+        "A matching source passage",
+        "A longer answer"
+      ],
+      "answer": 0,
+      "why": "A source passage can be compared with the claim.",
+      "tools": [
+        "tool-agents",
+        "ms-agents"
+      ]
+    },
+    {
+      "id": "robotics",
+      "name": "Robotics",
+      "title": "Read a simulated sensor",
+      "body": "A virtual robot reads its distance sensor before moving. If a shelf is too close, its controller should stop and record the reading before choosing another move.",
+      "question": "The simulated sensor reports a blocked path. What happens first?",
+      "choices": [
+        "Stop and record the reading",
+        "Ignore it until the next waypoint"
+      ],
+      "answer": 0,
+      "why": "Feedback lets the controller respond to its environment.",
+      "tools": [
+        "tool-robotics",
+        "gazebo"
+      ]
+    },
+    {
+      "id": "automation",
+      "name": "Automation",
+      "title": "Test a rule boundary",
+      "body": "A workflow combines a trigger, a rule and an action. If the rule is temperature at or above 29 °C, test 28, 29 and 30 to check the boundary.",
+      "question": "Which of those readings should trigger the action?",
+      "choices": [
+        "Only 30",
+        "29 and 30"
+      ],
+      "answer": 1,
+      "why": "At or above includes equality.",
+      "tools": [
+        "tool-automation"
+      ]
+    },
+    {
+      "id": "software",
+      "name": "AI-assisted software engineering",
+      "title": "Check a suggested fix",
+      "body": "Treat generated code as a proposed change. Write a test that fails on the original bug, apply the fix, then run that test and existing tests.",
+      "question": "Which check gives evidence that the change fixed the bug?",
+      "choices": [
+        "The suggestion sounds plausible",
+        "The failing reproduction now passes"
+      ],
+      "answer": 1,
+      "why": "A repeatable test connects the change to the observed bug.",
+      "tools": [
+        "tool-software"
+      ]
+    },
+    {
+      "id": "aviation",
+      "name": "Civilian aviation and drones",
+      "title": "Compare a simulated survey",
+      "body": "In a virtual crop survey, plan parallel passes over a field. Inspect the simulated coverage map to see which areas were missed. Simulation alone cannot establish flight readiness.",
+      "question": "Which output evaluates coverage?",
+      "choices": [
+        "Battery label",
+        "Map of surveyed and missed areas"
+      ],
+      "answer": 1,
+      "why": "A coverage map measures the area observed.",
+      "tools": [
+        "tool-aviation"
+      ]
+    },
+    {
+      "id": "space",
+      "name": "Space and Earth observation",
+      "title": "Compare two scenes",
+      "body": "To study land-cover change, compare the same area on two dates. Check cloud cover, season and spatial resolution before interpreting a difference.",
+      "question": "What should you examine before calling a dark patch a flood?",
+      "choices": [
+        "Cloud shadows and observation dates",
+        "The file name length"
+      ],
+      "answer": 0,
+      "why": "Shadows and seasonal changes can resemble surface changes.",
+      "tools": [
+        "tool-space",
+        "gmat"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": "Energy",
+      "title": "Measure consumption",
+      "body": "Power is a rate, while energy accumulates over time. A 2 kW device running continuously for 3 hours consumes 2 × 3 kilowatt-hours.",
+      "question": "How much energy did the device use?",
+      "choices": [
+        "2 kWh",
+        "6 kWh"
+      ],
+      "answer": 1,
+      "why": "Energy equals average power multiplied by elapsed time.",
+      "tools": [
+        "tool-energy"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "name": "Agriculture",
+      "title": "Compare crop yields",
+      "body": "Yield measures production per unit of harvested area. Two farms can produce different totals because their fields differ in size.",
+      "question": "Which measure compares productivity across field sizes?",
+      "choices": [
+        "Tonnes per hectare",
+        "Total tonnes alone"
+      ],
+      "answer": 0,
+      "why": "Dividing by area allows comparison using the same unit.",
+      "tools": [
+        "tool-agriculture"
+      ]
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics and IoT",
+      "title": "Read a sensor signal",
+      "body": "An IoT reading needs a value, unit and timestamp. A dashboard that repeats an old reading can look healthy even when the sensor is offline.",
+      "question": "What helps detect stale data?",
+      "choices": [
+        "A brighter display",
+        "The timestamp of the last reading"
+      ],
+      "answer": 1,
+      "why": "Reading age reveals gaps in updates.",
+      "tools": [
+        "tool-electronics",
+        "wokwi"
+      ]
+    },
+    {
+      "id": "blockchain",
+      "name": "Blockchain",
+      "title": "Follow a test transaction",
+      "body": "A testnet lets developers try a network using test assets. A transaction identifier lets another person inspect the transaction on the same test network.",
+      "question": "Which item belongs in a public demo?",
+      "choices": [
+        "The testnet transaction identifier",
+        "The private signing key"
+      ],
+      "answer": 0,
+      "why": "The identifier can be shared while signing credentials stay private.",
+      "tools": [
+        "tool-blockchain",
+        "solana",
+        "xrpl",
+        "stellar"
+      ]
+    },
+    {
+      "id": "vision",
+      "name": "Computer vision",
+      "title": "Separate training and evaluation",
+      "body": "A classifier may remember near-identical images. Group related frames from a single video together when splitting training and evaluation data.",
+      "question": "How do you test generalization to a new scene?",
+      "choices": [
+        "Use a held-out scene",
+        "Reuse the training frames"
+      ],
+      "answer": 0,
+      "why": "A held-out scene reduces leakage between training and evaluation.",
+      "tools": [
+        "tool-vision",
+        "kaggle"
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Defensive security",
+      "title": "Review access to a draft",
+      "body": "A student project should be visible to its team and assigned judges. Check the signed-in user's permission each time the server reads a draft.",
+      "question": "Where should access be checked?",
+      "choices": [
+        "Only in the button visibility rule",
+        "On the server for the requested record"
+      ],
+      "answer": 1,
+      "why": "Users must be authorized even if the request comes from another client.",
+      "tools": [
+        "tool-security"
+      ]
+    },
+    {
+      "id": "science",
+      "name": "Scientific methods",
+      "title": "Write a testable claim",
+      "body": "Before running an experiment, state the expected change, a baseline and a measurable outcome. Record failures along with successes so others can evaluate the claim.",
+      "question": "Which statement can be tested?",
+      "choices": [
+        "The rule reduces false alerts on a fixed dataset",
+        "The rule feels smarter"
+      ],
+      "answer": 0,
+      "why": "A fixed dataset and metric make the claim falsifiable.",
+      "tools": [
+        "tool-science"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "Entrepreneurship",
+      "title": "Study an actual problem",
+      "body": "Ask a potential user to describe the last time a problem occurred, how they handled it and what it cost. A concrete example can challenge your assumptions.",
+      "question": "Which interview prompt uncovers stronger evidence?",
+      "choices": [
+        "Would you buy my great idea?",
+        "How did you solve this last week?"
+      ],
+      "answer": 1,
+      "why": "Past behavior provides evidence you can investigate.",
+      "tools": [
+        "tool-business"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "agents",
+      "topic": "agents",
+      "name": "Agentic AI",
+      "title": "Cited answer challenge",
+      "brief": "Build a document assistant over three public notes. Answer two questions and decline one unsupported question.",
+      "outcome": "Answers, citations and a failure case.",
+      "judging": "Source accuracy and honest handling of missing evidence.",
+      "tools": [
+        "weybig-notes-lab",
+        "tool-agents",
+        "ms-agents"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "robotics",
+      "topic": "robotics",
+      "name": "Robotics",
+      "title": "Warehouse navigator",
+      "brief": "Guide a simulated robot to a shelf and stop before an obstacle. Try two layouts.",
+      "outcome": "Two replay logs and an explanation of the stop rule.",
+      "judging": "Task completion and safe stops in simulation.",
+      "tools": [
+        "tool-robotics",
+        "gazebo"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "practice",
+      "topic": "automation",
+      "name": "Automation",
+      "title": "Greenhouse alert challenge",
+      "brief": "Compare two alert thresholds on the same four temperature readings.",
+      "outcome": "A trace for each threshold and one limitation.",
+      "judging": "Correct boundary handling and reproducible output.",
+      "tools": [
+        "weybig-alerts",
+        "tool-automation"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "software",
+      "topic": "software",
+      "name": "AI-assisted software engineering",
+      "title": "Regression repair",
+      "brief": "Fix a small bug in your own program and write a test that reproduces it. Document any AI assistance.",
+      "outcome": "A minimal patch and test output before and after.",
+      "judging": "A reproducible bug and a narrowly scoped fix.",
+      "tools": [
+        "tool-software"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "aviation",
+      "topic": "aviation",
+      "name": "Civilian aviation and drones",
+      "title": "Virtual field survey",
+      "brief": "Plan two survey routes over a virtual crop field and compare coverage.",
+      "outcome": "A simulated coverage map and missed-area estimate.",
+      "judging": "Coverage, assumptions and simulation limits.",
+      "tools": [
+        "tool-aviation"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "space",
+      "topic": "space",
+      "name": "Space and Earth observation",
+      "title": "Earth change map",
+      "brief": "Compare two open satellite scenes of the same area on different dates.",
+      "outcome": "An annotated map, dates and a cloud-cover note.",
+      "judging": "Comparable imagery and cautious interpretation.",
+      "tools": [
+        "tool-space",
+        "gmat"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "energy",
+      "topic": "energy",
+      "name": "Energy",
+      "title": "Energy budget",
+      "brief": "Compare two daily schedules for a simulated building load.",
+      "outcome": "A baseline, kWh calculation and sensitivity check.",
+      "judging": "Unit consistency and reproducibility.",
+      "tools": [
+        "tool-energy"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "agriculture",
+      "topic": "agriculture",
+      "name": "Agriculture",
+      "title": "Crop yield comparison",
+      "brief": "Compare crop yields using a small public dataset with consistent units.",
+      "outcome": "A chart, dataset reference and one source of uncertainty.",
+      "judging": "Comparable areas, dates and units.",
+      "tools": [
+        "tool-agriculture"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "electronics",
+      "topic": "electronics",
+      "name": "Electronics and IoT",
+      "title": "Sensor health monitor",
+      "brief": "Design a simple stale-reading detector using recorded sensor samples.",
+      "outcome": "A schematic or data-flow diagram and timestamped test cases.",
+      "judging": "Correct handling of missing and stale samples.",
+      "tools": [
+        "tool-electronics",
+        "wokwi"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "blockchain",
+      "topic": "blockchain",
+      "name": "Blockchain",
+      "title": "Testnet receipt",
+      "brief": "Use a public test network to demonstrate a test transaction. Use test assets only.",
+      "outcome": "Network name, public transaction ID and explanation.",
+      "judging": "Verifiability and safe handling of keys.",
+      "tools": [
+        "tool-blockchain",
+        "solana",
+        "xrpl",
+        "stellar"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "vision",
+      "topic": "vision",
+      "name": "Computer vision",
+      "title": "Image evaluation",
+      "brief": "Evaluate a simple image processing method on two held-out scenes.",
+      "outcome": "Sample images with permission, results and one failure.",
+      "judging": "Evaluation on unseen data and reproducibility.",
+      "tools": [
+        "tool-vision",
+        "kaggle"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "security",
+      "topic": "security",
+      "name": "Defensive security",
+      "title": "Privacy review",
+      "brief": "Review the access rules of your own sample app using an OWASP checklist.",
+      "outcome": "A permissions matrix and a documented corrective change.",
+      "judging": "Clear scope and protection of private records.",
+      "tools": [
+        "tool-security"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "science",
+      "topic": "science",
+      "name": "Scientific methods",
+      "title": "Reproduce a result",
+      "brief": "Write a testable hypothesis and compare two methods on fixed data.",
+      "outcome": "A protocol, observations and a repeat-run result.",
+      "judging": "Reproducibility and treatment of negative results.",
+      "tools": [
+        "tool-science"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    },
+    {
+      "id": "business",
+      "topic": "business",
+      "name": "Entrepreneurship",
+      "title": "Problem discovery",
+      "brief": "Interview a potential user with consent about the last time a problem occurred.",
+      "outcome": "An anonymized problem brief and one assumption to test.",
+      "judging": "Evidence quality and respect for participant privacy.",
+      "tools": [
+        "tool-business"
+      ],
+      "enabled": true,
+      "organizer": "Weybig"
+    }
+  ],
+  "providers": [
+    {
+      "id": "hugging-face",
+      "name": "Hugging Face",
+      "enabled": true
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "enabled": true
+    },
+    {
+      "id": "cyberbotics",
+      "name": "Cyberbotics",
+      "enabled": true
+    },
+    {
+      "id": "px4",
+      "name": "PX4",
+      "enabled": true
+    },
+    {
+      "id": "copernicus-data-space-ecosystem",
+      "name": "Copernicus Data Space Ecosystem",
+      "enabled": true
+    },
+    {
+      "id": "us-department-of-energy--energyplus",
+      "name": "US Department of Energy / EnergyPlus",
+      "enabled": true
+    },
+    {
+      "id": "fao",
+      "name": "FAO",
+      "enabled": true
+    },
+    {
+      "id": "kicad",
+      "name": "KiCad",
+      "enabled": true
+    },
+    {
+      "id": "ethereum-developer-community",
+      "name": "Ethereum developer community",
+      "enabled": true
+    },
+    {
+      "id": "openjs-foundation--node-red",
+      "name": "OpenJS Foundation / Node-RED",
+      "enabled": true
+    },
+    {
+      "id": "opencv",
+      "name": "OpenCV",
+      "enabled": true
+    },
+    {
+      "id": "owasp-foundation",
+      "name": "OWASP Foundation",
+      "enabled": true
+    },
+    {
+      "id": "center-for-open-science",
+      "name": "Center for Open Science",
+      "enabled": true
+    },
+    {
+      "id": "y-combinator",
+      "name": "Y Combinator",
+      "enabled": true
+    },
+    {
+      "id": "weybig",
+      "name": "Weybig",
+      "enabled": true
+    },
+    {
+      "id": "solana-foundation",
+      "name": "Solana Foundation",
+      "enabled": true
+    },
+    {
+      "id": "xrpl-developer-community",
+      "name": "XRPL developer community",
+      "enabled": true
+    },
+    {
+      "id": "stellar-development-foundation",
+      "name": "Stellar Development Foundation",
+      "enabled": true
+    },
+    {
+      "id": "gazebo",
+      "name": "Gazebo",
+      "enabled": true
+    },
+    {
+      "id": "nasa",
+      "name": "NASA",
+      "enabled": true
+    },
+    {
+      "id": "wokwi",
+      "name": "Wokwi",
+      "enabled": true
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "enabled": true
+    },
+    {
+      "id": "kaggle",
+      "name": "Kaggle",
+      "enabled": true
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "enabled": true
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "enabled": true
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot",
+      "enabled": true
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "enabled": true
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "enabled": true
+    },
+    {
+      "id": "semrush",
+      "name": "Semrush",
+      "enabled": true
+    },
+    {
+      "id": "mailchimp",
+      "name": "Mailchimp",
+      "enabled": true
+    }
+  ],
+  "competitions": [
+    {
+      "id": "hackathon",
+      "section": "hackathons",
+      "name": "Weybig Hackathon",
+      "status": "Registration open",
+      "summary": "Build something real with AI on the Weybig platform, on your own or as a team.",
+      "facts": [
+        "₹10,000 prize pool, shared among the winners by their ranking",
+        "Free entry",
+        "On your own or a team of up to 4",
+        "Date announced soon"
+      ],
+      "url": "https://weybig.com/hackathon"
+    },
+    {
+      "id": "marketing-competition",
+      "section": "marketing",
+      "name": "Weybig Marketing Competition",
+      "status": "Registration open",
+      "summary": "Plan, pitch and run a campaign with Weybig tools, on your own or as a team.",
+      "facts": [
+        "₹10,000 prize pool, shared among the winners by their ranking",
+        "Free entry",
+        "On your own or a team of up to 4",
+        "Date announced soon"
+      ],
+      "url": "https://weybig.com/marketing-competition"
+    }
+  ],
+  "marketing": [
+    {
+      "id": "social",
+      "name": "Social media",
+      "title": "Post for the people you want",
+      "body": "Social media marketing means posting where your audience already spends time, such as Instagram, YouTube, LinkedIn or X. Pick one or two platforms, post regularly, and reply to comments. Each platform shows which posts people watched, liked and shared.",
+      "question": "Which goal can you check after a week of posting?",
+      "choices": [
+        "Get 200 people to visit our sign-up page",
+        "Become famous"
+      ],
+      "answer": 0,
+      "why": "A number and a place to count it let you see whether the posts worked.",
+      "task": "Plan one week of posts for a college event: platform, day, idea and caption for each.",
+      "outcome": "A 7-day plan with captions, and the number you will check at the end.",
+      "tools": [
+        "weybig-edi2",
+        "mkt-hubspot",
+        "mkt-youtube",
+        "mkt-linkedin"
+      ]
+    },
+    {
+      "id": "content",
+      "name": "Content and design",
+      "title": "Make one idea work everywhere",
+      "body": "Content is what people see: videos, reels, posters, posts and thumbnails. One idea can become a long video, three short reels and a poster. A clear first second, readable text and one message per piece matter more than fancy effects.",
+      "question": "A reel loses most viewers in the first two seconds. What do you change first?",
+      "choices": [
+        "The opening: show the point straight away",
+        "The music at the end"
+      ],
+      "answer": 0,
+      "why": "People decide in the first moments; the opening carries the reel.",
+      "task": "Turn one idea into a 30-second reel script and a matching poster.",
+      "outcome": "A reel script (scene by scene) and a poster draft with one clear message.",
+      "tools": [
+        "weybig-edi2",
+        "mkt-canva",
+        "mkt-youtube"
+      ]
+    },
+    {
+      "id": "ads",
+      "name": "Paid ads",
+      "title": "Spend where it works",
+      "body": "Paid ads put your message in front of chosen people for money, on Google, YouTube, Instagram or Facebook. Start small, try two or three versions of the ad, and keep the one that turns the most views into clicks or sign-ups. The free ad libraries show what others are running.",
+      "question": "Ad A got 40 clicks from 2,000 views. Ad B got 15 clicks from 500 views. Which turns views into clicks better?",
+      "choices": [
+        "Ad B (3% against 2%)",
+        "Ad A, because it got more clicks"
+      ],
+      "answer": 0,
+      "why": "Compare rates, not totals: B turned a larger share of views into clicks.",
+      "task": "Find three ads for a product you like in the free ad libraries. Write what each one asks people to do.",
+      "outcome": "Three ads, their call to action, and which one you would test first, and why.",
+      "tools": [
+        "weybig-ads-lab",
+        "mkt-ad-library",
+        "mkt-ads-transparency",
+        "mkt-skillshop",
+        "mkt-blueprint"
+      ]
+    },
+    {
+      "id": "seo",
+      "name": "SEO (search)",
+      "title": "Be found when people search",
+      "body": "SEO helps people find your page or video when they search on Google or YouTube. Use the words your audience actually types, write a clear title and description, and make the page answer the question. There is no trick that replaces a useful page.",
+      "question": "Where do you find the words people really search for?",
+      "choices": [
+        "Google Trends and the search box suggestions",
+        "Our own company slogan"
+      ],
+      "answer": 0,
+      "why": "Search tools show what people type; a slogan shows what we wish they typed.",
+      "task": "Pick a topic. Find five search phrases people use and write a title and description for a page or video.",
+      "outcome": "Five phrases with where you found them, plus one title and one description.",
+      "tools": [
+        "mkt-seo-guide",
+        "mkt-trends",
+        "mkt-semrush"
+      ]
+    },
+    {
+      "id": "email",
+      "name": "Email and WhatsApp",
+      "title": "Message people who asked to hear from you",
+      "body": "Email and WhatsApp reach people directly, so only message those who agreed to it, and make it easy to stop. A short subject, one message and one clear next step work best. In Weybig, email, WhatsApp and follow-ups live in Ekko.",
+      "question": "Who should get your campaign email?",
+      "choices": [
+        "People who signed up and agreed to hear from you",
+        "Every email address you can find online"
+      ],
+      "answer": 0,
+      "why": "Consent is required, and people who asked to hear from you are the ones who act.",
+      "task": "Write a short welcome email and a WhatsApp message for people who signed up for an event.",
+      "outcome": "Both messages, each with one next step and a way to stop receiving them.",
+      "tools": [
+        "weybig-ekko",
+        "mkt-mailchimp",
+        "mkt-whatsapp",
+        "mkt-hubspot"
+      ]
+    },
+    {
+      "id": "crm",
+      "name": "CRM, leads and follow-up",
+      "title": "Keep every lead in one place",
+      "body": "A lead is a person who showed interest, for example by signing up. A CRM keeps each lead, what was said and what happens next in one place, so nobody is forgotten. Quick, polite follow-up turns interest into customers. In Weybig, CRM and leads live in Ekko.",
+      "question": "Someone signed up yesterday. What should the CRM show?",
+      "choices": [
+        "Who they are, where they came from and the next step with a date",
+        "Only their email address"
+      ],
+      "answer": 0,
+      "why": "A next step with a date is what makes the follow-up happen.",
+      "task": "Design a simple lead sheet: the columns you would keep and three follow-up steps.",
+      "outcome": "A sheet with columns, three sample leads and the follow-up plan.",
+      "tools": [
+        "weybig-ekko",
+        "mkt-hubspot",
+        "mkt-forms"
+      ]
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics",
+      "title": "Measure what happened",
+      "body": "Analytics shows what people did: views, clicks, sign-ups and where they came from. Decide before the campaign which number matters, then compare before and after. A big number that leads nowhere, such as views with no sign-ups, is not success.",
+      "question": "Which number tells you the campaign worked, if the goal was sign-ups?",
+      "choices": [
+        "Sign-ups, and where they came from",
+        "Total likes"
+      ],
+      "answer": 0,
+      "why": "Measure the goal itself; likes are only a sign along the way.",
+      "task": "Use the Google Analytics demo account to find the top three traffic sources last month.",
+      "outcome": "The three sources with numbers, and one idea you would test because of them.",
+      "tools": [
+        "weybig-ads-lab",
+        "mkt-ga-demo",
+        "mkt-looker",
+        "mkt-skillshop"
+      ]
+    },
+    {
+      "id": "landing",
+      "name": "Landing pages and forms",
+      "title": "One page, one action",
+      "body": "A landing page is where a campaign sends people. It should say what they get, why it matters and ask for one action, such as signing up. A short form gets more sign-ups than a long one, and a QR code brings people from posters.",
+      "question": "What should a campaign landing page ask visitors to do?",
+      "choices": [
+        "One clear action, such as sign up",
+        "Read everything about the company"
+      ],
+      "answer": 0,
+      "why": "One action keeps people from getting lost.",
+      "task": "Build a sign-up form for an event with no more than four questions, and plan the page around it.",
+      "outcome": "The form link, the page text and the QR code idea for the poster.",
+      "tools": [
+        "mkt-forms",
+        "mkt-canva",
+        "mkt-hubspot"
+      ]
+    },
+    {
+      "id": "referrals",
+      "name": "Influencers and referrals",
+      "title": "Let people bring people",
+      "body": "Referrals reward people for bringing others, often with a personal link or code. Influencers are people whose audience trusts them. Paid or gifted posts must be labelled as ads. Count sign-ups per link or code to see who really brought people.",
+      "question": "How do you know which person brought the most sign-ups?",
+      "choices": [
+        "Give each person their own link or code and count sign-ups",
+        "Ask them afterwards"
+      ],
+      "answer": 0,
+      "why": "A personal link or code counts sign-ups by itself.",
+      "task": "Plan a referral idea for a college club: who shares, what they share and what they get.",
+      "outcome": "The plan, the message to share and how you will count results.",
+      "tools": [
+        "mkt-hubspot",
+        "mkt-blueprint",
+        "mkt-youtube"
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Market research",
+      "title": "Learn before you spend",
+      "body": "Market research finds out who your audience is, what they need and what others already offer. Free tools show search trends and running ads. Talking to five real people often teaches more than a day of guessing.",
+      "question": "What is the quickest honest way to check that people want your idea?",
+      "choices": [
+        "Ask five people in the audience and look at search trends",
+        "Assume your friends are right"
+      ],
+      "answer": 0,
+      "why": "Real people and real search data beat assumptions.",
+      "task": "Pick a product idea. Use Google Trends and the ad libraries to describe the audience and three competitors.",
+      "outcome": "Audience, three competitors with what they say in ads, and one gap you found.",
+      "tools": [
+        "mkt-trends",
+        "mkt-ad-library",
+        "mkt-ads-transparency",
+        "mkt-semrush"
+      ]
+    },
+    {
+      "id": "offline",
+      "name": "Offline and events",
+      "title": "Bring the real world online",
+      "body": "Posters, stalls, college events and flyers still work, especially when they link to something online. A QR code on a poster can open the sign-up page, so you can count how many people the poster brought.",
+      "question": "How can you count the sign-ups a poster brought?",
+      "choices": [
+        "Put a QR code on it that opens a link used only by that poster",
+        "Count the people who looked at it"
+      ],
+      "answer": 0,
+      "why": "A link used only by the poster counts its sign-ups for you.",
+      "task": "Design an event poster with a QR code and plan where you will put it.",
+      "outcome": "The poster draft, the link behind its QR code and the places it will go.",
+      "tools": [
+        "weybig-edi2",
+        "mkt-canva",
+        "mkt-forms"
+      ]
+    }
+  ],
+  "help": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "body": "The app has four tabs. Hackathons: 14 free practice challenges. Marketing: 11 free marketing lessons with practice tasks. Competitions: choose the Weybig Hackathon or the Weybig Marketing Competition, see the details and enter. Help: this guide, and Learn the basics (14 short AI lessons and 3 hands-on labs) at the top. You do not need an account to learn and practise; your work is saved on this phone. An email is needed only to enter a competition or to connect a coding agent."
+    },
+    {
+      "id": "practice",
+      "title": "Learn the basics",
+      "body": "At the top of Help, tap Learn the basics. Choose a subject, read the short lesson and answer the question. A wrong answer shows Try again; the right answer marks the lesson complete on this phone. Each subject lists free resources to go further."
+    },
+    {
+      "id": "labs",
+      "title": "What is a hands-on lab?",
+      "body": "A lab is a small experiment that runs inside this app, with no internet, account or install. Each lab gives you a task and sample data. You change one setting, say what you expect, run it, and the app checks your answer. There are three: Find the right note (AI agents), Set a temperature alert (Automation) and Pick the winning ad (Marketing). Open them from Help, Learn the basics, under Hands-on labs."
+    },
+    {
+      "id": "lab-steps",
+      "title": "How to do a lab",
+      "body": "1. Read the task and the sample data. 2. Write what you expect to happen. 3. Change the setting and tap Run experiment. 4. Read the result rows. If the check has not passed, change the setting and run again. 5. When it passes, write what you learned and tap Save to notebook. Open the lab again later to see your saved work."
+    },
+    {
+      "id": "hackathons",
+      "title": "Hackathons: practice challenges",
+      "body": "The Hackathons tab has 14 practice challenges. Each has a brief, what to make and what judges look for. A practice draft stays on this phone and is not sent to judges. The real Weybig Hackathon is in the Competitions tab."
+    },
+    {
+      "id": "marketing",
+      "title": "Marketing lessons",
+      "body": "The Marketing tab has 11 lessons (social media, content, ads, search, email, CRM, analytics, landing pages, referrals, research and events). Each has a lesson, a question, a practice task and free resources. The real Weybig Marketing Competition is in the Competitions tab."
+    },
+    {
+      "id": "competitions",
+      "title": "Competitions: how to enter",
+      "body": "In the Competitions tab, choose the Weybig Hackathon or the Weybig Marketing Competition. Its page shows the details: a ₹10,000 prize pool shared among the winners by their ranking, and free entry. Tap Enter with your email: Weybig emails you a 6-digit code, you type it, and you are entered. Use the email you registered with on weybig.com. Dates and rules are emailed to everyone who enters. To leave, tap Withdraw."
+    },
+    {
+      "id": "resources",
+      "title": "What are free resources?",
+      "body": "Free resources are courses, tools and data from other organisations, such as Google, Meta, NASA or Hugging Face, that you can use at no cost. Weybig does not run them, and they are listed so you can go deeper. Weybig's own tools and labs are marked with Weybig in their name."
+    },
+    {
+      "id": "using-resources",
+      "title": "How to use a free resource",
+      "body": "Tap a resource to open its official site in your browser. Some need a free account; sign up with your own email. Many have a free plan with limits on use. You never need to pay or enter card details for a Weybig lesson or challenge. If a site asks for payment, look for its free plan or use another resource on the same topic."
+    },
+    {
+      "id": "resource-empty",
+      "title": "A resource page is empty, has moved or asks for money",
+      "body": "Some pages, such as Meta's Ad Library, take up to 20 seconds to appear on a phone, so wait a little first. Websites also change. Check your internet and reload the page. If it is still empty, search the resource name in your browser; the organisation may have moved the page. You can also use another resource listed on the same topic. Then tap Report a problem under the resource so Weybig can fix or replace the link. Copy link copies the address if you want to open it elsewhere."
+    },
+    {
+      "id": "errors",
+      "title": "If something goes wrong in the app",
+      "body": "Could not save: your phone could not store the work. Free some space and tap the button again. Could not open a link: the address is copied, so paste it into your browser. If a screen does not respond, close the app and open it again; saved work stays. If a problem keeps happening, email contact@weybig.com with what you tapped and a screenshot."
+    },
+    {
+      "id": "saved-work",
+      "title": "Where your work is kept",
+      "body": "Completed lessons, lab notebooks and practice drafts are saved on this phone only. Tap Pause to keep your place and Resume to continue. Delete saved work asks first and clears only that activity. Uninstalling the app or clearing its data erases your work. If you connect a coding agent, a copy of your work is shared so the agent can see it, and its changes wait online until this app saves them (at most 7 days). Disconnecting the last agent removes that copy."
+    },
+    {
+      "id": "agents",
+      "title": "Use Claude Code, Codex or Antigravity",
+      "body": "Claude Code, Codex, Antigravity or any coding agent can work with you. Install the Weybig tools from the app's open-source project (setup in docs/AGENT_API.md). On your computer run weybig login; it shows a code. In the app, tap the account icon (top right), sign in with your email, type the code and tap Connect. The agent can then read your work and send changes, such as answering a lesson or saving a practice draft; they are saved on this phone when you open the app, or when you tap Sync now. You can disconnect an agent at any time. You still check and understand everything the agent writes; challenge entries must say how AI was used."
+    },
+    {
+      "id": "contact",
+      "title": "Contact Weybig",
+      "body": "Email contact@weybig.com for help, to report a problem or to suggest a resource. Include the screen name, what you tapped and a screenshot if you can."
+    }
+  ]
+}

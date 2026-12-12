@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "weybig": {
+      "command": "python",
+      "args": ["tool/weybig_mcp.py"]
+    }
+  }
+}

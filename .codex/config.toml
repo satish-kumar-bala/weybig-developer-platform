@@ -1,0 +1,4 @@
+# Codex reads this file only after you mark the project as trusted.
+[mcp_servers.weybig]
+command = "python"
+args = ["tool/weybig_mcp.py"]

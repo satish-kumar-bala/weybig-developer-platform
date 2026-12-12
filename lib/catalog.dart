@@ -1,0 +1,910 @@
+import 'design.dart';
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'main.dart';
+import 'account.dart';
+
+typedef Entry = Map<String, dynamic>;
+
+const contactEmail = 'contact@weybig.com';
+
+/// Bottom-navigation sections, in order. Their IDs are part of the control API.
+/// The tabs. The basic AI lessons and labs open from Help (Learn the basics).
+const sections = ['hackathons', 'marketing', 'competitions', 'help'];
+const sectionNames = {
+  'basics': 'Learn the basics',
+  'competitions': 'Competitions',
+  'hackathons': 'Hackathons',
+  'marketing': 'Marketing',
+  'help': 'Help',
+};
+
+class AcademyCatalog {
+  factory AcademyCatalog(Entry data) {
+    final activeProviders = {
+      for (final p in List<Entry>.from(data['providers']))
+        if (p['enabled'] == true) p['id'],
+    };
+    return AcademyCatalog._(
+      List<Entry>.from(data['lessons']),
+      List<Entry>.from(
+        data['events'],
+      ).where((e) => e['enabled'] == true).toList(),
+      List<Entry>.from(data['marketing'] ?? const []),
+      List<Entry>.from(data['competitions'] ?? const []),
+      List<Entry>.from(data['help'] ?? const []),
+      {
+        for (final t in List<Entry>.from(data['tools']))
+          if (t['enabled'] == true && activeProviders.contains(t['provider']))
+            t['id'] as String: t,
+      },
+    );
+  }
+  AcademyCatalog._(
+    this.lessons,
+    this.events,
+    this.marketing,
+    this.competitions,
+    this.help,
+    this.tools,
+  );
+  final List<Entry> lessons, events, marketing, competitions, help;
+  final Map<String, Entry> tools;
+  Iterable<Entry> resources(Entry entry) =>
+      (entry['tools'] as List).map((id) => tools[id]).whereType<Entry>();
+  List<Entry> entries(String section) => switch (section) {
+    'basics' => lessons,
+    'hackathons' => events,
+    'marketing' => marketing,
+    _ => const [],
+  };
+  Entry? competition(String section) {
+    for (final c in competitions) {
+      if (c['section'] == section) return c;
+    }
+    return null;
+  }
+}
+
+Future<AcademyCatalog> loadCatalog() async => AcademyCatalog(
+  jsonDecode(await rootBundle.loadString('assets/catalog.json')) as Entry,
+);
+
+class CatalogPage extends StatefulWidget {
+  const CatalogPage({
+    super.key,
+    required this.catalog,
+    required this.prefs,
+    required this.section,
+    this.entry,
+    this.root = false,
+  });
+  final AcademyCatalog catalog;
+  final SharedPreferences prefs;
+  final String section;
+  final Entry? entry;
+  final bool root;
+  @override
+  CatalogPageState createState() => CatalogPageState();
+}
+
+class CatalogPageState extends State<CatalogPage> {
+  late final TextEditingController evidence;
+  int? choice;
+  String message = '';
+  bool writing = false;
+  final openHelp = <String>{};
+  Entry? get entry => widget.entry;
+  String get key => '${widget.section}.${entry?['id']}';
+
+  /// Practice and marketing topics are short lessons with a check question.
+  bool get quiz => widget.section == 'basics' || widget.section == 'marketing';
+  String get sectionName => sectionNames[widget.section] ?? widget.section;
+  String get heading => entry?['name'] ?? sectionName;
+  List<Entry> get entries => widget.catalog.entries(widget.section);
+
+  @override
+  void initState() {
+    super.initState();
+    evidence = TextEditingController(
+      text: quiz ? '' : widget.prefs.getString(key),
+    );
+    if (quiz && entry != null && widget.prefs.getBool(key) == true) {
+      choice = entry!['answer'];
+    }
+    workChanged.addListener(reloadWork);
+    if (widget.section == 'competitions') loadEntries();
+  }
+
+  void reloadWork() {
+    if (!mounted) return;
+    setState(() {
+      final e = entry;
+      if (e == null) return;
+      if (!quiz) evidence.text = widget.prefs.getString(key) ?? '';
+      choice = widget.prefs.getBool(key) == true
+          ? e['answer']
+          : widget.prefs.getInt('choice.$key');
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (quiz && choice == null) choice = widget.prefs.getInt('choice.$key');
+  }
+
+  @override
+  void dispose() {
+    workChanged.removeListener(reloadWork);
+    evidence.dispose();
+    super.dispose();
+  }
+
+  Entry snapshot() => {
+    'screen': widget.section,
+    if (widget.root) 'sections': sections,
+    if (widget.section == 'help') ...{
+      'guide': widget.catalog.help,
+      'open': openHelp.toList(),
+    },
+    if (widget.section == 'basics' && entry == null)
+      'exercises': [
+        for (final lab in Lab.values)
+          {
+            'id': lab.name,
+            'title': lab.title,
+            'track': lab.track,
+            'saved': widget.prefs.containsKey(lab.name),
+          },
+      ],
+    if (widget.section == 'competitions' && entry == null)
+      'competitions': [
+        for (final c in widget.catalog.competitions)
+          {
+            'id': c['id'],
+            'name': c['name'],
+            'status': c['status'],
+            'entered': widget.prefs.getString('entered.${c['id']}') != null,
+            'email': widget.prefs.getString('entered.${c['id']}'),
+          },
+      ],
+    if (entry != null) 'paused': widget.prefs.getBool('paused.$key') ?? false,
+    'title': heading,
+    'message': message,
+    if (entry == null &&
+        widget.section != 'help' &&
+        widget.section != 'competitions')
+      'items': [
+        for (final e in entries)
+          {
+            'id': e['id'],
+            'name': e['name'],
+            if (quiz)
+              'completed':
+                  widget.prefs.getBool('${widget.section}.${e['id']}') ?? false,
+          },
+      ],
+    if (widget.section == 'competitions' && entry != null) ...{
+      'id': entry!['id'],
+      'status': entry!['status'],
+      'facts': entry!['facts'],
+      'entered': widget.prefs.getString('entered.${entry!['id']}') != null,
+      'email': widget.prefs.getString('entered.${entry!['id']}'),
+    },
+    if (entry case final e? when widget.section != 'competitions') ...{
+      'id': e['id'],
+      'tools': widget.catalog.resources(e).toList(),
+      if (quiz) ...{
+        'lesson': e['body'],
+        'question': e['question'],
+        'choices': e['choices'],
+        'selection': choice,
+        'completed': widget.prefs.getBool(key) ?? false,
+        if (e['task'] != null) 'task': e['task'],
+        if (e['outcome'] != null) 'deliverable': e['outcome'],
+      } else ...{
+        'organizer': e['organizer'],
+        'brief': e['brief'],
+        'deliverable': e['outcome'],
+        'judging': e['judging'],
+        'status': 'Practice',
+        'draft': evidence.text,
+        'savedDraft': widget.prefs.getString(key),
+      },
+    },
+  };
+
+  Future<void> persist(Future<bool> Function() write, String success) async {
+    setState(() => writing = true);
+    var status = 'Could not save on this device. Try again.';
+    try {
+      if (await write()) status = success;
+    } catch (_) {
+      /* Show retry feedback below. */
+    }
+    if (mounted) {
+      setState(() {
+        writing = false;
+        message = status;
+      });
+    }
+  }
+
+  Future<bool> copy(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens an https address in the browser. If that fails the address is
+  /// copied, so the learner can paste it into a browser themselves.
+  Future<void> openAddress(String url) async {
+    try {
+      final uri = Uri.parse(url);
+      if (uri.scheme == 'https' &&
+          await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return;
+      }
+    } catch (_) {
+      /* Fall back to copying the address below. */
+    }
+    final copied = await copy(url);
+    if (mounted) {
+      setState(
+        () => message = copied
+            ? 'Could not open $url. The address is copied: paste it into your browser.'
+            : 'Could not open $url. Copy the address and paste it into your browser.',
+      );
+    }
+  }
+
+  Future<void> useTool(Entry tool) async {
+    if (tool['lab'] case final String id) {
+      await openLab(Lab.values.byName(id));
+    } else {
+      await openAddress(tool['url']);
+    }
+  }
+
+  Future<void> copyTool(Entry tool) async {
+    final copied = await copy(tool['url']);
+    if (mounted) {
+      setState(
+        () => message = copied
+            ? 'Link copied: ${tool['url']}'
+            : 'Could not copy. The address is ${tool['url']}',
+      );
+    }
+  }
+
+  /// Opens an email to Weybig with the resource details filled in.
+  Future<void> reportTool(Entry tool) async {
+    final subject = 'Resource problem: ${tool['name']}';
+    final body =
+        'The resource "${tool['name']}" (${tool['url'] ?? tool['id']}) '
+        'on the "$heading" page has a problem.\n\nWhat I saw:\n';
+    final mail = Uri.parse(
+      'mailto:$contactEmail?subject=${Uri.encodeComponent(subject)}'
+      '&body=${Uri.encodeComponent(body)}',
+    );
+    var opened = false;
+    try {
+      opened = await launchUrl(mail);
+    } catch (_) {
+      /* Show the address below. */
+    }
+    if (mounted) {
+      setState(
+        () => message = opened
+            ? 'Your email app opened with the details. Send the email to report the problem.'
+            : 'Email $contactEmail and say that "${tool['name']}" has a problem.',
+      );
+    }
+  }
+
+  Future<void> openEntry(Entry row) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => CatalogPage(
+          catalog: widget.catalog,
+          prefs: widget.prefs,
+          section: widget.section,
+          entry: row,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> openLab(Lab lab) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => Experiment(lab: lab, store: widget.prefs),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Color get dark => switch (widget.section) {
+    'basics' => ink,
+    'marketing' => berry,
+    _ => purple,
+  };
+
+  IconData get sectionIcon => switch (widget.section) {
+    'basics' => Icons.school_outlined,
+    'hackathons' => Icons.lightbulb_outline,
+    'competitions' => Icons.emoji_events_outlined,
+    'marketing' => Icons.campaign_outlined,
+    _ => Icons.help_outline,
+  };
+
+  String get sectionCaption => switch (widget.section) {
+    'basics' =>
+      'Short AI lessons, hands-on labs and free resources for beginners.',
+    'hackathons' =>
+      'Free practice: 14 hackathon challenge briefs. The real hackathon is under Competitions.',
+    'marketing' =>
+      'Free practice: 11 marketing lessons with tasks. The real competition is under Competitions.',
+    'competitions' => 'Choose a competition to see the details and enter.',
+    _ => 'Answers about labs, free resources, problems and contact.',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final e = entry;
+    final theme = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leading: widget.root ? null : const BackButton(key: ValueKey('back')),
+        title: Text(widget.root ? 'Weybig Developer' : sectionName),
+        actions: [
+          if (widget.root)
+            IconButton(
+              key: const ValueKey('pick-account'),
+              tooltip: 'Account',
+              icon: Icon(
+                widget.prefs.getString('account.key') == null
+                    ? Icons.account_circle_outlined
+                    : Icons.account_circle,
+              ),
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AccountPage(prefs: widget.prefs),
+                  ),
+                );
+                if (mounted) setState(() {});
+              },
+            ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.section == 'help')
+              ...helpPage()
+            else if (widget.section == 'competitions')
+              ...(e == null
+                  ? competitionsPage(theme)
+                  : competitionPage(e, theme))
+            else if (e == null)
+              ...listPage(theme)
+            else
+              ...detailPage(e, theme),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> openBasics() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => CatalogPage(
+          catalog: widget.catalog,
+          prefs: widget.prefs,
+          section: 'basics',
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  List<Widget> helpPage() => [
+    PageBanner('Help', sectionCaption, Icons.help_outline, dark: purple),
+    const SizedBox(height: 12),
+    Card(
+      color: lime,
+      elevation: 0,
+      child: ListTile(
+        key: const ValueKey('pick-learn'),
+        leading: const Icon(Icons.school_outlined),
+        title: const Text('Learn the basics'),
+        subtitle: const Text('14 short AI lessons and 3 hands-on labs'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: openBasics,
+      ),
+    ),
+    const SizedBox(height: 12),
+    for (final t in widget.catalog.help)
+      Card(
+        color: Colors.white,
+        elevation: 0,
+        margin: const EdgeInsets.only(top: 7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ListTile(
+              key: ValueKey('pick-help-${t['id']}'),
+              title: Text(
+                t['title'],
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              trailing: Icon(
+                openHelp.contains(t['id'])
+                    ? Icons.expand_less
+                    : Icons.expand_more,
+              ),
+              onTap: () => setState(
+                () => openHelp.contains(t['id'])
+                    ? openHelp.remove(t['id'])
+                    : openHelp.add(t['id']),
+              ),
+            ),
+            if (openHelp.contains(t['id']))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text(t['body'], key: ValueKey('help-${t['id']}')),
+              ),
+          ],
+        ),
+      ),
+  ];
+
+  String? get accountKey => widget.prefs.getString('account.key');
+
+  /// The phone remembers entries; the account is asked only when one exists.
+  Future<void> loadEntries() async {
+    final key = accountKey;
+    if (key == null) return;
+    try {
+      final result = await callApi('GET', '/me/entries', key: key);
+      final email = widget.prefs.getString('account.email') ?? '';
+      final entered = {for (final e in result['entries']) e['competition']};
+      for (final c in widget.catalog.competitions) {
+        if (entered.contains(c['id'])) {
+          await widget.prefs.setString('entered.${c['id']}', email);
+        } else {
+          await widget.prefs.remove('entered.${c['id']}');
+        }
+      }
+      if (mounted) setState(() {});
+    } catch (_) {
+      /* Offline: show what the phone remembers. */
+    }
+  }
+
+  Future<void> enterCompetition(Entry c) async {
+    if (writing) return;
+    if (accountKey == null) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => AccountPage(
+            prefs: widget.prefs,
+            purpose: 'Add your email to enter ${c['name']}.',
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (accountKey == null) {
+        setState(() => message = 'An email is needed to enter.');
+        return;
+      }
+    }
+    setState(() => writing = true);
+    var status = '';
+    try {
+      final result = await callApi(
+        'POST',
+        '/me/entries',
+        body: {'competition': c['id']},
+        key: accountKey,
+      );
+      await widget.prefs.setString('entered.${c['id']}', result['email']);
+      status = result['already'] == true
+          ? 'You have already entered ${c['name']}.'
+          : 'You have entered ${c['name']} as ${result['email']}.';
+    } on ApiFailure catch (error) {
+      status = error.message;
+    } catch (_) {
+      status = 'Could not reach Weybig. Check your internet and try again.';
+    }
+    if (mounted) {
+      setState(() {
+        writing = false;
+        message = status;
+      });
+    }
+  }
+
+  Future<void> withdraw(Entry c) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text('Withdraw from ${c['name']}?'),
+        content: const Text('You can enter again while entries are open.'),
+        actions: [
+          TextButton(
+            key: const ValueKey('pick-cancel'),
+            onPressed: () => Navigator.pop(d, false),
+            child: const Text('Stay entered'),
+          ),
+          FilledButton(
+            key: const ValueKey('pick-confirm'),
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('Withdraw'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => writing = true);
+    var status = '';
+    try {
+      await callApi('DELETE', '/me/entries/${c['id']}', key: accountKey);
+      await widget.prefs.remove('entered.${c['id']}');
+      status = 'You have withdrawn from ${c['name']}.';
+    } on ApiFailure catch (error) {
+      status = error.message;
+    } catch (_) {
+      status = 'Could not reach Weybig. Check your internet and try again.';
+    }
+    if (mounted) {
+      setState(() {
+        writing = false;
+        message = status;
+      });
+    }
+  }
+
+  List<Widget> competitionsPage(TextTheme theme) => [
+    PageBanner(sectionName, sectionCaption, sectionIcon, dark: purple),
+    const SizedBox(height: 18),
+    Text('Choose a competition', style: theme.titleLarge),
+    for (final c in widget.catalog.competitions)
+      Card(
+        color: lime,
+        elevation: 0,
+        margin: const EdgeInsets.only(top: 10),
+        child: ListTile(
+          key: ValueKey('pick-${c['id']}'),
+          contentPadding: const EdgeInsets.all(14),
+          leading: Icon(
+            c['section'] == 'marketing'
+                ? Icons.campaign_outlined
+                : Icons.lightbulb_outline,
+          ),
+          title: Text(c['name'], style: theme.titleMedium),
+          subtitle: Text(
+            widget.prefs.getString('entered.${c['id']}') != null
+                ? 'Entered · ${c['status']}'
+                : c['status'],
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => openEntry(c),
+        ),
+      ),
+  ];
+
+  /// One competition: details, then entering with the email. Submissions,
+  /// tracking and results will be added below the entry.
+  List<Widget> competitionPage(Entry c, TextTheme theme) => [
+    const SizedBox(height: 4),
+    Card(
+      color: lime,
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(c['status'], style: theme.labelLarge),
+            Text(c['name'], style: theme.titleLarge),
+            const SizedBox(height: 4),
+            Text(c['summary']),
+            const SizedBox(height: 8),
+            for (final fact in c['facts']) Text('• $fact'),
+            const SizedBox(height: 10),
+            if (widget.prefs.getString('entered.${c['id']}')
+                case final email?) ...[
+              Text('Entered as $email', style: theme.titleMedium),
+              TextButton(
+                key: ValueKey('pick-withdraw-${c['id']}'),
+                onPressed: writing ? null : () => withdraw(c),
+                child: const Text('Withdraw'),
+              ),
+            ] else
+              FilledButton.icon(
+                key: ValueKey('pick-enter-${c['id']}'),
+                onPressed: writing ? null : () => enterCompetition(c),
+                icon: const Icon(Icons.how_to_reg),
+                label: const Text('Enter with your email'),
+              ),
+            TextButton.icon(
+              key: ValueKey('pick-details-${c['id']}'),
+              onPressed: () => openAddress(c['url']),
+              icon: const Icon(Icons.open_in_new),
+              label: const Text('Details on weybig.com'),
+            ),
+          ],
+        ),
+      ),
+    ),
+    if (message.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Text(message, semanticsLabel: message),
+      ),
+    if (widget.prefs.getString('entered.${c['id']}') != null) ...[
+      const SizedBox(height: 18),
+      Text('What happens next', style: theme.titleMedium),
+      const Text('The date and rules are emailed to everyone who enters.'),
+    ],
+  ];
+
+  List<Widget> listPage(TextTheme theme) {
+    return [
+      PageBanner(sectionName, sectionCaption, sectionIcon, dark: dark),
+      const SizedBox(height: 18),
+      Text(switch (widget.section) {
+        'basics' => 'AI lessons',
+        'marketing' => 'Free practice: marketing lessons',
+        'hackathons' => 'Free practice challenges',
+        _ => 'Practice challenges',
+      }, style: theme.titleLarge),
+      for (final (index, row) in entries.indexed)
+        Card(
+          color: Colors.white,
+          elevation: 0,
+          margin: const EdgeInsets.only(top: 7),
+          child: ListTile(
+            key: ValueKey('pick-${row["id"]}'),
+            leading: CircleAvatar(
+              backgroundColor: accents[index % accents.length],
+              child: Icon(
+                subjectIcons[row['topic'] ?? row['id']] ?? sectionIcon,
+                color: ink,
+              ),
+            ),
+            title: Text(
+              row['name'],
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(quiz ? row['title'] : '${row["title"]} · Practice'),
+            trailing: Icon(
+              widget.prefs.getBool('paused.${widget.section}.${row["id"]}') ==
+                      true
+                  ? Icons.pause_circle_outline
+                  : quiz &&
+                        widget.prefs.getBool(
+                              '${widget.section}.${row["id"]}',
+                            ) ==
+                            true
+                  ? Icons.check_circle
+                  : Icons.chevron_right,
+            ),
+            onTap: () => openEntry(row),
+          ),
+        ),
+      if (widget.section == 'basics') ...[
+        const SizedBox(height: 18),
+        Text('Hands-on labs', style: theme.titleLarge),
+        const Text(
+          'A lab is a small experiment inside this app. You change one setting, '
+          'say what you expect, run it, and the app checks your answer. '
+          'No internet, account or install needed.',
+          key: ValueKey('labs-explainer'),
+        ),
+        for (final lab in Lab.values)
+          ListTile(
+            key: ValueKey('open-${lab.name}'),
+            title: Text(lab.title),
+            subtitle: Text('${lab.track} · about 5 minutes'),
+            leading: const Icon(Icons.science_outlined),
+            trailing: Icon(
+              widget.prefs.containsKey(lab.name)
+                  ? Icons.bookmark
+                  : Icons.chevron_right,
+            ),
+            onTap: () => openLab(lab),
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> detailPage(Entry e, TextTheme theme) {
+    final linkedLab = switch ((widget.section, e['id'])) {
+      ('basics', 'agents') => Lab.retrieval,
+      ('basics', 'automation') => Lab.automation,
+      _ => null,
+    };
+    final tools = widget.catalog.resources(e).toList();
+    return [
+      PageBanner(
+        heading,
+        quiz ? e['title'] : e['title'] + ' · Practice',
+        subjectIcons[e['topic'] ?? e['id']] ?? sectionIcon,
+        dark: dark,
+      ),
+      const SizedBox(height: 12),
+      WorkControls(
+        prefs: widget.prefs,
+        id: key,
+        title: heading,
+        refresh: () => setState(() => message = ''),
+        checkpoint: () async {
+          if (quiz) {
+            if (choice != null &&
+                !await widget.prefs.setInt('choice.$key', choice!)) {
+              throw StateError('save');
+            }
+          } else if (!await widget.prefs.setString(key, evidence.text)) {
+            throw StateError('save');
+          }
+        },
+        clear: () async {
+          if (!await widget.prefs.remove(key) ||
+              !await widget.prefs.remove('choice.$key')) {
+            throw StateError('delete');
+          }
+          choice = null;
+          evidence.clear();
+        },
+      ),
+      if (widget.prefs.getBool('paused.$key') == true)
+        const Text('Paused on this device. Resume to continue.')
+      else ...[
+        const SizedBox(height: 12),
+        if (quiz) ...[
+          Text(e['body']),
+          const SizedBox(height: 18),
+          Text(e['question'], style: theme.titleMedium),
+          for (var i = 0; i < e['choices'].length; i++)
+            OutlinedButton(
+              key: ValueKey('pick-answer-$i'),
+              onPressed: writing
+                  ? null
+                  : () async {
+                      setState(() => choice = i);
+                      if (i == e['answer']) {
+                        await persist(
+                          () => widget.prefs.setBool(key, true),
+                          'Completed on this device.',
+                        );
+                      } else {
+                        setState(() => message = 'Try again.');
+                      }
+                    },
+              child: Text(e['choices'][i]),
+            ),
+          if (choice != null) Text(e['why']),
+          if (e['task'] != null) ...[
+            const SizedBox(height: 16),
+            Text('Practice task', style: theme.titleMedium),
+            Text(e['task']),
+            const SizedBox(height: 8),
+            Text('What to make', style: theme.titleMedium),
+            Text(e['outcome']),
+          ],
+        ] else ...[
+          Text('Organized by ${e["organizer"]}', style: theme.titleMedium),
+          Text(e['brief']),
+          const SizedBox(height: 12),
+          Text('Deliverable', style: theme.titleMedium),
+          Text(e['outcome']),
+          const SizedBox(height: 10),
+          Text('Judging focus', style: theme.titleMedium),
+          Text(e['judging']),
+          const SizedBox(height: 12),
+          const Text(
+            'This is a practice brief. Your draft stays on this phone and is not sent to judges.',
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const ValueKey('evidence'),
+            controller: evidence,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              labelText: 'Evidence and limitations',
+            ),
+          ),
+          FilledButton(
+            key: const ValueKey('pick-draft'),
+            onPressed: writing
+                ? null
+                : () async {
+                    if (evidence.text.trim().isEmpty) {
+                      setState(() => message = 'Enter evidence before saving.');
+                      return;
+                    }
+                    await persist(
+                      () => widget.prefs.setString(key, evidence.text),
+                      'Draft saved on this device.',
+                    );
+                  },
+            child: const Text('Save practice draft'),
+          ),
+        ],
+        if (message.isNotEmpty) Text(message, semanticsLabel: message),
+        const SizedBox(height: 20),
+        if (linkedLab != null)
+          ListTile(
+            key: ValueKey('open-${linkedLab.name}'),
+            leading: const Icon(Icons.science_outlined),
+            title: Text(linkedLab.title),
+            subtitle: const Text('Hands-on lab inside this app'),
+            onTap: () => openLab(linkedLab),
+          ),
+        if (tools.isNotEmpty) ...[
+          Text('Free resources', style: theme.titleMedium),
+          const Text(
+            'Items marked Weybig or Lab are our own. The others are free sites run by other organisations.',
+          ),
+        ],
+        for (final tool in tools)
+          Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  key: ValueKey('pick-${tool["id"]}'),
+                  title: Text(tool['name']),
+                  subtitle: Text(tool['detail']),
+                  trailing: Icon(
+                    tool.containsKey('url')
+                        ? Icons.open_in_new
+                        : Icons.chevron_right,
+                  ),
+                  onTap: () => useTool(tool),
+                ),
+                if (tool.containsKey('url'))
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      TextButton.icon(
+                        key: ValueKey('pick-copy-${tool["id"]}'),
+                        onPressed: () => copyTool(tool),
+                        icon: const Icon(Icons.copy, size: 18),
+                        label: const Text('Copy link'),
+                      ),
+                      TextButton.icon(
+                        key: ValueKey('pick-report-${tool["id"]}'),
+                        onPressed: () => reportTool(tool),
+                        icon: const Icon(Icons.flag_outlined, size: 18),
+                        label: const Text('Report a problem'),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+      ],
+    ];
+  }
+}
