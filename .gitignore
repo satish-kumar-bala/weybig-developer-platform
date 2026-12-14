@@ -43,3 +43,24 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ⛔ PUBLIC REPO: internal business material never goes in (founder, 14-Dec-2026).
+# Business plans, business model, how we get people to sign up, pricing / costs / budgets, founder rulings,
+# competition and partner planning, investor or funding material. Keep them in docs/internal/ (ignored here).
+# tool/check_public.py checks every commit for these (git hook: .git/hooks/pre-commit).
+docs/internal/
+internal/
+*Business_Plan*
+*business_plan*
+*EasyA*
+*Investor*
+*Pitch*
+*Pricing*
+*Funding*
+docs/PLAN_*
+*Product_Decisions*
+*Competition_Management*
+*.pdf
+*.docx
+*.xlsx
+*.pptx

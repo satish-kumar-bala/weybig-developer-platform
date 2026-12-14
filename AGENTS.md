@@ -1,3 +1,12 @@
+## ⛔ Rule: this repository is PUBLIC - internal material never goes in (14 December 2026)
+
+Never commit business plans, the business model, how we get people to sign up, pricing / costs / budgets,
+decisions or rulings, competition and partner planning, investor or funding material, or anything marked internal.
+Keep them in `docs/internal/` (ignored by git). Code comments and docs here describe WHAT the app does, not why the
+business chose it. Before every commit `tool/check_public.py` runs (git hook `.git/hooks/pre-commit`; install it on a
+new machine with `printf '#!/bin/sh\nexec python tool/check_public.py\n' > .git/hooks/pre-commit`). If it refuses,
+move the file to `docs/internal/` or remove the internal wording - never bypass it with `--no-verify`.
+
 ## Rule: every feature works four ways (project rule, 12 December 2026)
 
 "We will have MCP, API and CLI for this, as a rule for all the features, for everything. Just like how a human will be able to use, we should be able to use those things via MCP, API and CLI."

@@ -6,7 +6,7 @@ The Weybig AWS account (set WEYBIG_AWS_ACCOUNT; the account that also runs the e
 region ap-south-1. Function weybig-developer-api, tagged project=weybig-developer.
 Also creates, if missing (all tagged project=weybig-developer so the bill shows this platform alone):
   * table weybig-developer: fixed 20 read + 20 write units, inside the account's free 25 + 25
-    (account plan, section 6), expiry on `expires`, point-in-time backup;
+    (the account design (kept privately) section 6), expiry on `expires`, point-in-time backup;
   * budget weybig-developer-monthly: monthly limit in USD, alerts at 50/80/100% and
     forecast 100%, to the same email as the ekko-monthly-guard budget;
   * SNS topic weybig-developer-alarms (email, confirmed once by the account owner) and 5 alarms:
