@@ -349,234 +349,623 @@
     {
       "id": "agents",
       "name": "Agentic AI",
-      "title": "Choose a tool",
-      "body": "An agent can choose a tool, read its result and decide whether to continue. Give a document-search agent a small, read-only collection and ask it to show the passage supporting its answer.",
-      "question": "Which result lets a reviewer verify the answer?",
+      "title": "How an AI helper finds a fact",
+      "body": "An AI agent is a program that can take a step for you, such as searching your notes before answering a question.",
+      "question": "What would help you check the answer?",
       "choices": [
-        "A matching source passage",
-        "A longer answer"
+        "The library notice",
+        "A longer reply"
       ],
       "answer": 0,
-      "why": "A source passage can be compared with the claim.",
+      "why": "You can read the notice yourself and check the time.",
       "tools": [
         "tool-agents",
         "ms-agents"
-      ]
+      ],
+      "guide": {
+        "example": "You ask when the library opens. The helper finds a notice saying “Doors open at 9 am” and shows it with the answer.",
+        "output": "How an AI helper finds a fact",
+        "steps": [
+          "An AI agent is a program that can take a step for you, such as searching your notes before answering a question.",
+          "You ask when the library opens. The helper finds a notice saying “Doors open at 9 am” and shows it with the answer.",
+          "What would help you check the answer?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Build a cited response",
+        "task": "A says water at dawn. B says check soil first. Neither gives a volume. Answer two questions and explain the missing information.",
+        "fields": [
+          "When to water + source",
+          "What to check + source",
+          "How much water?"
+        ],
+        "example": [
+          "At dawn (A)",
+          "Check soil (B)",
+          "The notes give no volume."
+        ],
+        "explanation": "A source is the note that supports your answer. A tells you when to water. B tells you what to check. Neither says how much.",
+        "tryNext": "Remove the letters A and B. Can a reader still tell which note supports each answer?"
+      }
     },
     {
       "id": "robotics",
       "name": "Robotics",
-      "title": "Read a simulated sensor",
-      "body": "A virtual robot reads its distance sensor before moving. If a shelf is too close, its controller should stop and record the reading before choosing another move.",
-      "question": "The simulated sensor reports a blocked path. What happens first?",
+      "title": "How a robot knows when to stop",
+      "body": "A robot is a machine that follows instructions. A sensor is a part that notices something nearby. A distance sensor tells the robot how far away an object is.",
+      "question": "Now the chair is 4 cm away. What should the car do?",
       "choices": [
-        "Stop and record the reading",
-        "Ignore it until the next waypoint"
+        "Stop",
+        "Keep rolling"
       ],
       "answer": 0,
-      "why": "Feedback lets the controller respond to its environment.",
+      "why": "4 cm is closer than 10 cm. The sensor gives the distance and the rule tells the car to stop.",
       "tools": [
         "tool-robotics",
         "gazebo"
-      ]
+      ],
+      "guide": {
+        "example": "Imagine a toy car rolling towards a chair. Its rule is to stop when anything is closer than 10 cm. The sensor says 6 cm. That is inside the stopping distance, so the car stops.",
+        "output": "How a robot knows when to stop",
+        "steps": [
+          "A robot is a machine that follows instructions. A sensor is a part that notices something nearby. A distance sensor tells the robot how far away an object is.",
+          "Imagine a toy car rolling towards a chair. Its rule is to stop when anything is closer than 10 cm. The sensor says 6 cm. That is inside the stopping distance, so the car stops.",
+          "Now the chair is 4 cm away. What should the car do?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Drive a virtual robot",
+        "task": "Move a robot from the top left to the bottom right of a board with three rows and three columns. The middle square is blocked. Enter one letter per move without spaces.",
+        "fields": [
+          "Route"
+        ],
+        "example": [
+          "RRDD"
+        ],
+        "explanation": "A simulation lets you practise with an imaginary robot. R moves right, D down, L left and U up. RRDD goes right twice and down twice. Each pair shows column first, then row.",
+        "tryNext": "Replace RRDD with RD. The second move hits the centre. Try DDRR to reach the goal along the other edge."
+      }
     },
     {
       "id": "automation",
       "name": "Automation",
-      "title": "Test a rule boundary",
-      "body": "A workflow combines a trigger, a rule and an action. If the rule is temperature at or above 29 °C, test 28, 29 and 30 to check the boundary.",
-      "question": "Which of those readings should trigger the action?",
+      "title": "When does an alert turn on?",
+      "body": "Automation means a rule makes something happen without someone pressing a button each time.",
+      "question": "Which temperatures turn on the fan?",
       "choices": [
-        "Only 30",
-        "29 and 30"
+        "Only 30 °C",
+        "Both 29 °C and 30 °C"
       ],
       "answer": 1,
-      "why": "At or above includes equality.",
+      "why": "The rule includes 29 °C itself and every higher temperature.",
       "tools": [
         "tool-automation"
-      ]
+      ],
+      "guide": {
+        "example": "A fan turns on at 29 °C or warmer. At 28 °C it stays off. At exactly 29 °C it turns on.",
+        "output": "When does an alert turn on?",
+        "steps": [
+          "Automation means a rule makes something happen without someone pressing a button each time.",
+          "A fan turns on at 29 °C or warmer. At 28 °C it stays off. At exactly 29 °C it turns on.",
+          "Which temperatures turn on the fan?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Compare alert rules",
+        "task": "Enter two different thresholds. The greenhouse should flag 29 and 34 °C only. Compare the two reports.",
+        "fields": [
+          "First threshold",
+          "Second threshold"
+        ],
+        "example": [
+          "30",
+          "29"
+        ],
+        "explanation": "A threshold is the temperature that switches the alert on. A setting of 30 misses 29. A setting of 29 catches both warm readings.",
+        "tryNext": "Change the second line to 26. Which normal reading triggers an unwanted alert?"
+      }
     },
     {
       "id": "software",
       "name": "AI-assisted software engineering",
-      "title": "Check a suggested fix",
-      "body": "Treat generated code as a proposed change. Write a test that fails on the original bug, apply the fix, then run that test and existing tests.",
-      "question": "Which check gives evidence that the change fixed the bug?",
+      "title": "How to check an AI suggestion",
+      "body": "A bug is a mistake in a program. A test gives the program a known input and compares its answer with the one you expect.",
+      "question": "What shows this example works after the change?",
       "choices": [
-        "The suggestion sounds plausible",
-        "The failing reproduction now passes"
+        "The AI says it is fixed",
+        "The same calculation gives 5"
       ],
       "answer": 1,
-      "why": "A repeatable test connects the change to the observed bug.",
+      "why": "You checked the result using the very example that went wrong.",
       "tools": [
         "tool-software"
-      ]
+      ],
+      "guide": {
+        "example": "A calculator says 2 + 3 is 6. An AI suggests a change. Try 2 + 3 again and check that it now says 5.",
+        "output": "How to check an AI suggestion",
+        "steps": [
+          "A bug is a mistake in a program. A test gives the program a known input and compares its answer with the one you expect.",
+          "A calculator says 2 + 3 is 6. An AI suggests a change. Try 2 + 3 again and check that it now says 5.",
+          "What shows this example works after the change?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Design a regression test",
+        "task": "A discount function charges 100 even with a 10% discount. Write a reproducible test and describe the fix.",
+        "fields": [
+          "Test input",
+          "Expected charge",
+          "Proposed correction"
+        ],
+        "example": [
+          "100 at 10% off",
+          "90",
+          "Subtract the discount before returning the total."
+        ],
+        "explanation": "A 10% discount takes 10 off a price of 100. The expected charge is 90. A test lists what you tried and what should have happened.",
+        "tryNext": "Replace 90 with 100. Read the feedback and explain why that amount is wrong."
+      }
     },
     {
       "id": "aviation",
       "name": "Civilian aviation and drones",
-      "title": "Compare a simulated survey",
-      "body": "In a virtual crop survey, plan parallel passes over a field. Inspect the simulated coverage map to see which areas were missed. Simulation alone cannot establish flight readiness.",
-      "question": "Which output evaluates coverage?",
+      "title": "Which parts did the camera miss?",
+      "body": "A drone is a small aircraft that can take pictures from above. Coverage means how much of an area appears in those pictures.",
+      "question": "What shows where the drone missed a spot?",
       "choices": [
-        "Battery label",
-        "Map of surveyed and missed areas"
+        "The name of the drone",
+        "The map with two blank squares"
       ],
       "answer": 1,
-      "why": "A coverage map measures the area observed.",
+      "why": "The blank squares show exactly where pictures are missing.",
       "tools": [
         "tool-aviation"
-      ]
+      ],
+      "guide": {
+        "example": "Draw a field as ten squares. Colour in the eight squares the camera saw. The two blank squares still need pictures.",
+        "output": "Which parts did the camera miss?",
+        "steps": [
+          "A drone is a small aircraft that can take pictures from above. Coverage means how much of an area appears in those pictures.",
+          "Draw a field as ten squares. Colour in the eight squares the camera saw. The two blank squares still need pictures.",
+          "What shows where the drone missed a spot?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Map a virtual field",
+        "task": "Two simulated passes cover parts of a 100-cell field. Enter how many cells each pass covers and how many overlap. Aim for at least 90% coverage.",
+        "fields": [
+          "Pass A",
+          "Pass B",
+          "Shared cells"
+        ],
+        "example": [
+          "55",
+          "50",
+          "10"
+        ],
+        "explanation": "The camera saw 55 squares on one trip and 50 on another. Ten appear twice, so subtract those ten once.",
+        "tryNext": "Change the overlap from 10 to 20. More repeated squares means fewer new squares covered."
+      }
     },
     {
       "id": "space",
       "name": "Space and Earth observation",
-      "title": "Compare two scenes",
-      "body": "To study land-cover change, compare the same area on two dates. Check cloud cover, season and spatial resolution before interpreting a difference.",
-      "question": "What should you examine before calling a dark patch a flood?",
+      "title": "How a shadow can fool you",
+      "body": "A satellite takes pictures of Earth from above. A dark spot in a picture might be water or just a shadow.",
+      "question": "What should you check before saying the park flooded?",
       "choices": [
-        "Cloud shadows and observation dates",
-        "The file name length"
+        "Cloud shadows in both photos",
+        "The length of the photo name"
       ],
       "answer": 0,
-      "why": "Shadows and seasonal changes can resemble surface changes.",
+      "why": "A moving cloud can change the picture even when the ground stays dry.",
       "tools": [
         "tool-space",
         "gmat"
-      ]
+      ],
+      "guide": {
+        "example": "A park looks dark in one photo. In a second photo the cloud has moved and the dark patch has moved with it.",
+        "output": "How a shadow can fool you",
+        "steps": [
+          "A satellite takes pictures of Earth from above. A dark spot in a picture might be water or just a shadow.",
+          "A park looks dark in one photo. In a second photo the cloud has moved and the dark patch has moved with it.",
+          "What should you check before saying the park flooded?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Measure surface change",
+        "task": "Count water cells in two 100-cell satellite samples. Try the example counts, then change one count. Inspect the difference in percentage points.",
+        "fields": [
+          "Earlier water cells",
+          "Later water cells"
+        ],
+        "example": [
+          "42",
+          "35"
+        ],
+        "explanation": "Each square represents 1% of the same area. A change from 42 to 35 means seven fewer squares contain water.",
+        "tryNext": "Change 35 to 45. A positive difference means the second image has more water."
+      }
     },
     {
       "id": "energy",
       "name": "Energy",
-      "title": "Measure consumption",
-      "body": "Power is a rate, while energy accumulates over time. A 2 kW device running continuously for 3 hours consumes 2 × 3 kilowatt-hours.",
-      "question": "How much energy did the device use?",
+      "title": "How long was the heater on?",
+      "body": "A kilowatt (kW) describes how fast a device uses energy. A kilowatt-hour (kWh) is the energy a 1 kW device uses in one hour.",
+      "question": "If it stays on for three hours, how much does it use?",
       "choices": [
         "2 kWh",
         "6 kWh"
       ],
       "answer": 1,
-      "why": "Energy equals average power multiplied by elapsed time.",
+      "why": "Add 2 kWh for each hour. 2 + 2 + 2 = 6 kWh.",
       "tools": [
         "tool-energy"
-      ]
+      ],
+      "guide": {
+        "example": "A 2 kW heater uses 2 kWh each hour. In two hours it uses 2 + 2 = 4 kWh.",
+        "output": "How long was the heater on?",
+        "steps": [
+          "A kilowatt (kW) describes how fast a device uses energy. A kilowatt-hour (kWh) is the energy a 1 kW device uses in one hour.",
+          "A 2 kW heater uses 2 kWh each hour. In two hours it uses 2 + 2 = 4 kWh.",
+          "If it stays on for three hours, how much does it use?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Compare two schedules",
+        "task": "Enter a device rating in kW and daily hours before and after a change. Find a schedule that saves energy.",
+        "fields": [
+          "Power in kW",
+          "Old hours",
+          "New hours"
+        ],
+        "example": [
+          "2",
+          "6",
+          "4"
+        ],
+        "explanation": "Multiply the heater rating by hours of use. Six hours at 2 kW uses 12 kWh. Four hours uses 8 kWh.",
+        "tryNext": "Change the last line to 5. How much does running one extra hour cost in energy?"
+      }
     },
     {
       "id": "agriculture",
       "name": "Agriculture",
-      "title": "Compare crop yields",
-      "body": "Yield measures production per unit of harvested area. Two farms can produce different totals because their fields differ in size.",
-      "question": "Which measure compares productivity across field sizes?",
+      "title": "Compare two fields fairly",
+      "body": "Yield means how much crop grows on the same amount of land. A hectare is a unit of land area.",
+      "question": "Which field grew more per hectare?",
       "choices": [
-        "Tonnes per hectare",
-        "Total tonnes alone"
+        "The smaller field with 4 per hectare",
+        "The larger field with 3 per hectare"
       ],
       "answer": 0,
-      "why": "Dividing by area allows comparison using the same unit.",
+      "why": "The smaller field grew more for each hectare, even though its total was lower.",
       "tools": [
         "tool-agriculture"
-      ]
+      ],
+      "guide": {
+        "example": "One field produces 6 tonnes on 2 hectares. Divide 6 by 2 to get 3 tonnes per hectare. A smaller field produces 4 tonnes on 1 hectare.",
+        "output": "Compare two fields fairly",
+        "steps": [
+          "Yield means how much crop grows on the same amount of land. A hectare is a unit of land area.",
+          "One field produces 6 tonnes on 2 hectares. Divide 6 by 2 to get 3 tonnes per hectare. A smaller field produces 4 tonnes on 1 hectare.",
+          "Which field grew more per hectare?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Calculate yield",
+        "task": "Enter harvested tonnes and hectares for a field. Run again with twice the area and compare yield.",
+        "fields": [
+          "Harvest in tonnes",
+          "Area in hectares"
+        ],
+        "example": [
+          "12",
+          "3"
+        ],
+        "explanation": "Divide the crop weight by field area. Twelve tonnes on three hectares gives four tonnes per hectare.",
+        "tryNext": "Change the area from 3 to 6. The same crop is now spread over twice as much land."
+      }
     },
     {
       "id": "electronics",
       "name": "Electronics and IoT",
-      "title": "Read a sensor signal",
-      "body": "An IoT reading needs a value, unit and timestamp. A dashboard that repeats an old reading can look healthy even when the sensor is offline.",
-      "question": "What helps detect stale data?",
+      "title": "Is the temperature up to date?",
+      "body": "A sensor measures something, such as temperature. A timestamp tells you when it took the measurement.",
+      "question": "What tells you how old a reading is?",
       "choices": [
-        "A brighter display",
-        "The timestamp of the last reading"
+        "Screen brightness",
+        "The time of the last update"
       ],
       "answer": 1,
-      "why": "Reading age reveals gaps in updates.",
+      "why": "The temperature alone cannot tell you when it was measured.",
       "tools": [
         "tool-electronics",
         "wokwi"
-      ]
+      ],
+      "guide": {
+        "example": "Your phone says 21 °C at 9 am. It still says 21 °C at noon. The last update says 9 am, so the reading is three hours old.",
+        "output": "Is the temperature up to date?",
+        "steps": [
+          "A sensor measures something, such as temperature. A timestamp tells you when it took the measurement.",
+          "Your phone says 21 °C at 9 am. It still says 21 °C at noon. The last update says 9 am, so the reading is three hours old.",
+          "What tells you how old a reading is?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Detect a stale sensor",
+        "task": "The last update arrived at minute 1. Enter the current minute and maximum allowed age. Try minutes 2 and 4.",
+        "fields": [
+          "Current minute",
+          "Maximum age in minutes"
+        ],
+        "example": [
+          "4",
+          "2"
+        ],
+        "explanation": "The sensor last reported at minute 1. By minute 4 the reading is three minutes old. The limit is two minutes.",
+        "tryNext": "Change the first line to 2. A one-minute-old reading is still fresh."
+      }
     },
     {
       "id": "blockchain",
       "name": "Blockchain",
-      "title": "Follow a test transaction",
-      "body": "A testnet lets developers try a network using test assets. A transaction identifier lets another person inspect the transaction on the same test network.",
-      "question": "Which item belongs in a public demo?",
+      "title": "What is a transaction ID?",
+      "body": "A blockchain is a record shared by many computers. A transaction is one recorded action. Its ID is a reference number you can look up.",
+      "question": "What would you share to show a practice transfer?",
       "choices": [
-        "The testnet transaction identifier",
-        "The private signing key"
+        "The public receipt ID",
+        "Your password"
       ],
       "answer": 0,
-      "why": "The identifier can be shared while signing credentials stay private.",
+      "why": "The ID identifies the record. Nobody needs your password to look it up.",
       "tools": [
         "tool-blockchain",
         "solana",
         "xrpl",
         "stellar"
-      ]
+      ],
+      "guide": {
+        "example": "Imagine a practice transfer with receipt number ABC123. A friend can use that number to find the receipt. Your password stays private.",
+        "output": "What is a transaction ID?",
+        "steps": [
+          "A blockchain is a record shared by many computers. A transaction is one recorded action. Its ID is a reference number you can look up.",
+          "Imagine a practice transfer with receipt number ABC123. A friend can use that number to find the receipt. Your password stays private.",
+          "What would you share to show a practice transfer?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Simulate a transfer",
+        "task": "Use fictional tokens. Enter a balance, amount and fee. Check whether the transaction fits the balance. No wallet or real transaction is involved.",
+        "fields": [
+          "Balance",
+          "Transfer",
+          "Fee"
+        ],
+        "example": [
+          "10",
+          "7",
+          "1"
+        ],
+        "explanation": "Start with ten pretend tokens. Seven go to the recipient and one pays the fee. Two remain.",
+        "tryNext": "Change the transfer to 10. The fee makes the total too high. No real money moves."
+      }
     },
     {
       "id": "vision",
       "name": "Computer vision",
-      "title": "Separate training and evaluation",
-      "body": "A classifier may remember near-identical images. Group related frames from a single video together when splitting training and evaluation data.",
-      "question": "How do you test generalization to a new scene?",
+      "title": "Can a computer recognise a new photo?",
+      "body": "Computer vision teaches a computer to find things in pictures. It learns from examples and then tries pictures it has never seen.",
+      "question": "Which picture is a better test?",
       "choices": [
-        "Use a held-out scene",
-        "Reuse the training frames"
+        "A new photo of another cat",
+        "One of the ten photos it already saw"
       ],
       "answer": 0,
-      "why": "A held-out scene reduces leakage between training and evaluation.",
+      "why": "A new photo checks whether the program learned more than those ten examples.",
       "tools": [
         "tool-vision",
         "kaggle"
-      ]
+      ],
+      "guide": {
+        "example": "Show a program ten photos of your cat. To see if it recognises other cats, try a different cat in another room.",
+        "output": "Can a computer recognise a new photo?",
+        "steps": [
+          "Computer vision teaches a computer to find things in pictures. It learns from examples and then tries pictures it has never seen.",
+          "Show a program ten photos of your cat. To see if it recognises other cats, try a different cat in another room.",
+          "Which picture is a better test?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Score a classifier",
+        "task": "Of 20 sample images, enter how many were labeled correctly in two runs. Compare accuracy before and after a change.",
+        "fields": [
+          "Correct before",
+          "Correct after"
+        ],
+        "example": [
+          "14",
+          "17"
+        ],
+        "explanation": "Accuracy is the share of correct answers. Each of the 20 photos is worth 5%. The sample improves from 14 correct to 17.",
+        "tryNext": "Change the second count to 12. Did the change improve the result?"
+      }
     },
     {
       "id": "security",
       "name": "Defensive security",
-      "title": "Review access to a draft",
-      "body": "A student project should be visible to its team and assigned judges. Check the signed-in user's permission each time the server reads a draft.",
-      "question": "Where should access be checked?",
+      "title": "Who can read a private draft?",
+      "body": "Permission means someone is allowed to do something. A private draft should open only for people who have permission.",
+      "question": "Who should be able to open it with Mira?",
       "choices": [
-        "Only in the button visibility rule",
-        "On the server for the requested record"
+        "Everyone with the link",
+        "Ali, who has permission"
       ],
       "answer": 1,
-      "why": "Users must be authorized even if the request comes from another client.",
+      "why": "A link tells the app which draft to find. The permission list tells it who may read it.",
       "tools": [
         "tool-security"
-      ]
+      ],
+      "guide": {
+        "example": "Mira shares her draft with Ali. Dev has the link but is outside the team. The app checks the list of people before showing the draft.",
+        "output": "Who can read a private draft?",
+        "steps": [
+          "Permission means someone is allowed to do something. A private draft should open only for people who have permission.",
+          "Mira shares her draft with Ali. Dev has the link but is outside the team. The app checks the list of people before showing the draft.",
+          "Who should be able to open it with Mira?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Write a permission test",
+        "task": "A private project has an owner and a visitor. Write one rule for each and a way to verify it with test accounts.",
+        "fields": [
+          "Owner permissions",
+          "Visitor permissions",
+          "Check"
+        ],
+        "example": [
+          "Read and edit",
+          "No access",
+          "Open the same draft in both test accounts."
+        ],
+        "explanation": "The owner can edit a private draft. A visitor without permission should see nothing. The last line says how you would check.",
+        "tryNext": "Give both people the same access. Read the warning and restore the private setting."
+      }
     },
     {
       "id": "science",
       "name": "Scientific methods",
-      "title": "Write a testable claim",
-      "body": "Before running an experiment, state the expected change, a baseline and a measurable outcome. Record failures along with successes so others can evaluate the claim.",
-      "question": "Which statement can be tested?",
+      "title": "Can you test a prediction?",
+      "body": "A prediction says what you think will happen. You can test it if you know what to count or measure.",
+      "question": "Which prediction can you check with those counts?",
       "choices": [
-        "The rule reduces false alerts on a fixed dataset",
-        "The rule feels smarter"
+        "Fewer people will arrive late",
+        "The reminder will feel smarter"
       ],
       "answer": 0,
-      "why": "A fixed dataset and metric make the claim falsifiable.",
+      "why": "You can compare the two counts and see whether the second is smaller.",
       "tools": [
         "tool-science"
-      ]
+      ],
+      "guide": {
+        "example": "You think a new reminder will help. Count late arrivals for a week before the change and a week after it.",
+        "output": "Can you test a prediction?",
+        "steps": [
+          "A prediction says what you think will happen. You can test it if you know what to count or measure.",
+          "You think a new reminder will help. Count late arrivals for a week before the change and a week after it.",
+          "Which prediction can you check with those counts?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Compare repeated measurements",
+        "task": "Measure the same task twice under the same conditions. Enter the times in seconds to see the mean and spread.",
+        "fields": [
+          "Trial one",
+          "Trial two"
+        ],
+        "example": [
+          "18",
+          "22"
+        ],
+        "explanation": "The mean is the average time. The range is the gap between the two times. The sample takes 18 and 22 seconds.",
+        "tryNext": "Change 22 to 18. The gap should fall to zero."
+      }
     },
     {
       "id": "business",
       "name": "Entrepreneurship",
-      "title": "Study an actual problem",
-      "body": "Ask a potential user to describe the last time a problem occurred, how they handled it and what it cost. A concrete example can challenge your assumptions.",
-      "question": "Which interview prompt uncovers stronger evidence?",
+      "title": "Find out what a customer needs",
+      "body": "A useful business idea starts with a problem someone has. Ask about a real experience so you can learn what made it difficult.",
+      "question": "Which question helps you learn what happened?",
       "choices": [
-        "Would you buy my great idea?",
-        "How did you solve this last week?"
+        "Would you love my new app?",
+        "How did you look for the room last time?"
       ],
       "answer": 1,
-      "why": "Past behavior provides evidence you can investigate.",
+      "why": "Asking about the last attempt reveals the steps that caused trouble.",
       "tools": [
         "tool-business"
-      ]
+      ],
+      "guide": {
+        "example": "A student missed a club meeting. You learn they searched three chats and still could not find the room.",
+        "output": "Find out what a customer needs",
+        "steps": [
+          "A useful business idea starts with a problem someone has. Ask about a real experience so you can learn what made it difficult.",
+          "A student missed a club meeting. You learn they searched three chats and still could not find the room.",
+          "Which question helps you learn what happened?"
+        ],
+        "finish": "One correct answer completes this lesson. The lab and project are optional."
+      },
+      "labGuide": {
+        "title": "Write a discovery note",
+        "task": "Use a fictional campus example or an anonymous interview. Separate an observation from your next hypothesis.",
+        "fields": [
+          "Problem",
+          "Current workaround",
+          "Next question"
+        ],
+        "example": [
+          "Missed events",
+          "Reads three chats",
+          "Would a daily schedule help?"
+        ],
+        "explanation": "The first line names a problem. The second says what a student does today. The last asks what might help.",
+        "tryNext": "Replace the last question with “What happened the last time you missed an event?” Compare how much you could learn."
+      }
+    },
+    {
+      "id": "integration",
+      "name": "APIs and product integration",
+      "labGuide": {
+        "title": "Look up a mock event",
+        "task": "Ask a simulated event service for one field. Choose E1 or E2 and enter title or room on the second line. This runs offline.",
+        "fields": [
+          "Event ID",
+          "Field to display"
+        ],
+        "example": [
+          "E1",
+          "room"
+        ],
+        "explanation": "E1 is Robotics in Room 4. E2 is Design in Studio 2. A successful lookup returns status 200 and the requested value.",
+        "tryNext": "Change E1 to E9 and run again. A 404 means that event was not found. Try E2 with title to recover."
+      },
+      "tools": [
+        "tool-software",
+        "tool-automation"
+      ],
+      "body": "An API is an agreed way for one program to ask another for information. The request says what is needed. The response carries the answer or explains why it is missing.",
+      "question": "What should the calendar do if an event cannot be found?",
+      "choices": [
+        "Show a made-up room",
+        "Explain that the event was not found"
+      ],
+      "answer": 1,
+      "why": "An app should handle missing information without inventing details.",
+      "title": "How do two apps exchange information?",
+      "guide": {
+        "example": "A calendar asks for event E1. The event service returns a title and room. The calendar displays the room without copying the whole event list.",
+        "steps": [
+          "An API is an agreed way for one program to ask another for information. The request says what is needed. The response carries the answer or explains why it is missing.",
+          "A calendar asks for event E1. The event service returns a title and room. The calendar displays the room without copying the whole event list.",
+          "What should the calendar do if an event cannot be found?"
+        ],
+        "output": "How do two apps exchange information?",
+        "finish": "One correct answer completes this lesson."
+      }
     }
   ],
   "events": [
@@ -594,22 +983,72 @@
         "ms-agents"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Open the note-search lab below. Use its three notes as your only sources.",
+          "Ask what to check before watering and when to log air temperature. Search for a word from each note.",
+          "Ask how much fertilizer to use. Record that the notes give no answer. Write all three responses below."
+        ],
+        "example": "Before watering, check soil moisture (note A).",
+        "output": "Answers, citations and a failure case.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Phone only. Use the note search exercise in Free resources."
+      },
+      "labGuide": {
+        "title": "Build a cited response",
+        "task": "A says water at dawn. B says check soil first. Neither gives a volume. Answer two questions and explain the missing information.",
+        "fields": [
+          "When to water + source",
+          "What to check + source",
+          "How much water?"
+        ],
+        "example": [
+          "At dawn (A)",
+          "Check soil (B)",
+          "The notes give no volume."
+        ],
+        "explanation": "A source is the note that supports your answer. A tells you when to water. B tells you what to check. Neither says how much.",
+        "tryNext": "Remove the letters A and B. Can a reader still tell which note supports each answer?"
+      }
     },
     {
       "id": "robotics",
       "topic": "robotics",
       "name": "Robotics",
-      "title": "Warehouse navigator",
-      "brief": "Guide a simulated robot to a shelf and stop before an obstacle. Try two layouts.",
-      "outcome": "Two replay logs and an explanation of the stop rule.",
-      "judging": "Task completion and safe stops in simulation.",
+      "title": "Find a route around a blocked square",
+      "brief": "Test two routes for a warehouse robot. Find out where it stops and how to get it to the goal.",
+      "outcome": "Two routes, what happened on each and a rule for avoiding the obstacle.",
+      "judging": "Can another person repeat your routes and explain the stop?",
       "tools": [
         "tool-robotics",
         "gazebo"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Open the route lab below. Tap Load sample and Run lab. Note the letters and whether the robot reaches the goal.",
+          "Replace the route with RD and run again. Note which move is blocked. Try another route if you want.",
+          "Use the back arrow to return here. Write both routes, their results and how the robot can avoid the middle square."
+        ],
+        "example": "RD moves right once. The next move goes down into the blocked square, so the robot stops.",
+        "output": "Two routes, what happened on each and a rule for avoiding the obstacle.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Phone only. Use the route lab twice. Webots is optional for a larger simulation."
+      },
+      "labGuide": {
+        "title": "Drive a virtual robot",
+        "task": "Move a robot from the top left to the bottom right of a board with three rows and three columns. The middle square is blocked. Enter one letter per move without spaces.",
+        "fields": [
+          "Route"
+        ],
+        "example": [
+          "RRDD"
+        ],
+        "explanation": "A simulation lets you practise with an imaginary robot. R moves right, D down, L left and U up. RRDD goes right twice and down twice. Each pair shows column first, then row.",
+        "tryNext": "Replace RRDD with RD. The second move hits the centre. Try DDRR to reach the goal along the other edge."
+      }
     },
     {
       "id": "practice",
@@ -624,7 +1063,32 @@
         "tool-automation"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Open the temperature alert lab below. Keep the four sample readings.",
+          "Run at 30 °C. Record which warm reading was missed. Change the threshold to 29 °C and run again.",
+          "Return here and write which threshold worked and why four samples are limited."
+        ],
+        "example": "At 30 °C the 29 °C reading stayed quiet.",
+        "output": "A trace for each threshold and one limitation.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Phone only. Use the temperature exercise in Free resources."
+      },
+      "labGuide": {
+        "title": "Compare alert rules",
+        "task": "Enter two different thresholds. The greenhouse should flag 29 and 34 °C only. Compare the two reports.",
+        "fields": [
+          "First threshold",
+          "Second threshold"
+        ],
+        "example": [
+          "30",
+          "29"
+        ],
+        "explanation": "A threshold is the temperature that switches the alert on. A setting of 30 misses 29. A setting of 29 catches both warm readings.",
+        "tryNext": "Change the second line to 26. Which normal reading triggers an unwanted alert?"
+      }
     },
     {
       "id": "software",
@@ -638,7 +1102,34 @@
         "tool-software"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "In your editor, choose a small function that gives a wrong answer. Keep a copy of its original code.",
+          "Write one test showing the expected and actual result. Run it before and after changing the function.",
+          "Paste the test output, a link to the change and any AI assistance below."
+        ],
+        "example": "Before: empty input crashed. After: the test returned an empty list.",
+        "output": "A minimal patch and test output before and after.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Computer, a code editor and a small program you can change."
+      },
+      "labGuide": {
+        "title": "Design a regression test",
+        "task": "A discount function charges 100 even with a 10% discount. Write a reproducible test and describe the fix.",
+        "fields": [
+          "Test input",
+          "Expected charge",
+          "Proposed correction"
+        ],
+        "example": [
+          "100 at 10% off",
+          "90",
+          "Subtract the discount before returning the total."
+        ],
+        "explanation": "A 10% discount takes 10 off a price of 100. The expected charge is 90. A test lists what you tried and what should have happened.",
+        "tryNext": "Replace 90 with 100. Read the feedback and explain why that amount is wrong."
+      }
     },
     {
       "id": "aviation",
@@ -652,7 +1143,34 @@
         "tool-aviation"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "On a computer, open PX4 simulation below. Use a virtual field and a simulated camera footprint.",
+          "Draw two parallel survey patterns over the same field. Mark cells covered by each simulated path.",
+          "Count uncovered cells and include your map link, assumptions and both estimates below."
+        ],
+        "example": "Route A missed 3 of 20 equal cells, or 15%.",
+        "output": "A simulated coverage map and missed-area estimate.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Computer with PX4 simulation and a grid for recording the routes."
+      },
+      "labGuide": {
+        "title": "Map a virtual field",
+        "task": "Two simulated passes cover parts of a 100-cell field. Enter how many cells each pass covers and how many overlap. Aim for at least 90% coverage.",
+        "fields": [
+          "Pass A",
+          "Pass B",
+          "Shared cells"
+        ],
+        "example": [
+          "55",
+          "50",
+          "10"
+        ],
+        "explanation": "The camera saw 55 squares on one trip and 50 on another. Ten appear twice, so subtract those ten once.",
+        "tryNext": "Change the overlap from 10 to 20. More repeated squares means fewer new squares covered."
+      }
     },
     {
       "id": "space",
@@ -667,7 +1185,32 @@
         "gmat"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Open Copernicus Browser below. Search for a familiar lake and choose a clear Sentinel-2 scene.",
+          "Keep the same bounds and layer. Find another clear date and mark any shoreline change.",
+          "Save both dates, your annotated map link and a possible cloud or season effect below."
+        ],
+        "example": "The west bank appears wider in the second scene. A shadow could explain it.",
+        "output": "An annotated map, dates and a cloud-cover note.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Internet access and two dated images of the same area in Copernicus Browser."
+      },
+      "labGuide": {
+        "title": "Measure surface change",
+        "task": "Count water cells in two 100-cell satellite samples. Try the example counts, then change one count. Inspect the difference in percentage points.",
+        "fields": [
+          "Earlier water cells",
+          "Later water cells"
+        ],
+        "example": [
+          "42",
+          "35"
+        ],
+        "explanation": "Each square represents 1% of the same area. A change from 42 to 35 means seven fewer squares contain water.",
+        "tryNext": "Change 35 to 45. A positive difference means the second image has more water."
+      }
     },
     {
       "id": "energy",
@@ -681,7 +1224,34 @@
         "tool-energy"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Use the calculator on your phone. Start with a 2 kW heater running 6 hours per day.",
+          "Multiply power by hours. Repeat for 4 hours and then 5 hours.",
+          "Write the three totals below and explain how a one-hour change affects the estimate."
+        ],
+        "example": "Baseline: 2 kW × 6 hours = 12 kWh per day.",
+        "output": "A baseline, kWh calculation and sensitivity check.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Phone calculator or the energy lab."
+      },
+      "labGuide": {
+        "title": "Compare two schedules",
+        "task": "Enter a device rating in kW and daily hours before and after a change. Find a schedule that saves energy.",
+        "fields": [
+          "Power in kW",
+          "Old hours",
+          "New hours"
+        ],
+        "example": [
+          "2",
+          "6",
+          "4"
+        ],
+        "explanation": "Multiply the heater rating by hours of use. Six hours at 2 kW uses 12 kWh. Four hours uses 8 kWh.",
+        "tryNext": "Change the last line to 5. How much does running one extra hour cost in energy?"
+      }
     },
     {
       "id": "agriculture",
@@ -695,7 +1265,32 @@
         "tool-agriculture"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Open FAOSTAT below. Choose one crop, the same year and two places with yield records.",
+          "Check both values use the same unit. Put the two values into a bar chart in a spreadsheet.",
+          "Record the chart link, units, source and one factor that makes comparison difficult."
+        ],
+        "example": "Two rice yields in tonnes per hectare, with a note about rainfall.",
+        "output": "A chart, dataset reference and one source of uncertainty.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "FAOSTAT data and a spreadsheet that can draw a chart."
+      },
+      "labGuide": {
+        "title": "Calculate yield",
+        "task": "Enter harvested tonnes and hectares for a field. Run again with twice the area and compare yield.",
+        "fields": [
+          "Harvest in tonnes",
+          "Area in hectares"
+        ],
+        "example": [
+          "12",
+          "3"
+        ],
+        "explanation": "Divide the crop weight by field area. Twelve tonnes on three hectares gives four tonnes per hectare.",
+        "tryNext": "Change the area from 3 to 6. The same crop is now spread over twice as much land."
+      }
     },
     {
       "id": "electronics",
@@ -710,7 +1305,32 @@
         "wokwi"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Use these simulated readings on your phone: 20 °C at 10:00 and 21 °C at 10:01.",
+          "Draw sensor → timestamp check → display. Mark a reading stale when its age exceeds two minutes.",
+          "Check the latest reading at 10:02 and 10:04. Write the flow and both results below."
+        ],
+        "example": "At 10:02 the most recent reading is one minute old, so it is fresh.",
+        "output": "A schematic or data-flow diagram and timestamped test cases.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Phone notes or paper to sketch the steps."
+      },
+      "labGuide": {
+        "title": "Detect a stale sensor",
+        "task": "The last update arrived at minute 1. Enter the current minute and maximum allowed age. Try minutes 2 and 4.",
+        "fields": [
+          "Current minute",
+          "Maximum age in minutes"
+        ],
+        "example": [
+          "4",
+          "2"
+        ],
+        "explanation": "The sensor last reported at minute 1. By minute 4 the reading is three minutes old. The limit is two minutes.",
+        "tryNext": "Change the first line to 2. A one-minute-old reading is still fresh."
+      }
     },
     {
       "id": "blockchain",
@@ -727,7 +1347,34 @@
         "stellar"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Choose a test network from the links below. In its explorer find a successful public test transaction.",
+          "Inspect its status and network. For your own demo, use a test wallet and faucet assets only.",
+          "Record the public ID and result. Label an inspected example as such. Never include wallet secrets."
+        ],
+        "example": "Network: Sepolia. Status: successful. Add the public ID from the explorer.",
+        "output": "Network name, public transaction ID and explanation.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "A public test network explorer. Use only test assets for a live demo."
+      },
+      "labGuide": {
+        "title": "Simulate a transfer",
+        "task": "Use fictional tokens. Enter a balance, amount and fee. Check whether the transaction fits the balance. No wallet or real transaction is involved.",
+        "fields": [
+          "Balance",
+          "Transfer",
+          "Fee"
+        ],
+        "example": [
+          "10",
+          "7",
+          "1"
+        ],
+        "explanation": "Start with ten pretend tokens. Seven go to the recipient and one pays the fee. Two remain.",
+        "tryNext": "Change the transfer to 10. The fee makes the total too high. No real money moves."
+      }
     },
     {
       "id": "vision",
@@ -742,7 +1389,32 @@
         "kaggle"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "On a computer, choose two images you may use. Open OpenCV below or use a free notebook.",
+          "Apply the same edge filter to both images. Compare a clear outline with a difficult one.",
+          "Include your settings, the image links and one missed or false edge below."
+        ],
+        "example": "A shadow produced a second outline where there was only one object.",
+        "output": "Sample images with permission, results and one failure.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Computer with OpenCV and two images you may use."
+      },
+      "labGuide": {
+        "title": "Score a classifier",
+        "task": "Of 20 sample images, enter how many were labeled correctly in two runs. Compare accuracy before and after a change.",
+        "fields": [
+          "Correct before",
+          "Correct after"
+        ],
+        "example": [
+          "14",
+          "17"
+        ],
+        "explanation": "Accuracy is the share of correct answers. Each of the 20 photos is worth 5%. The sample improves from 14 correct to 17.",
+        "tryNext": "Change the second count to 12. Did the change improve the result?"
+      }
     },
     {
       "id": "security",
@@ -756,7 +1428,34 @@
         "tool-security"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Pick a private draft in a sample app you own. List its author and an unrelated test user.",
+          "Use the OWASP access-control checklist below. Compare who should read the draft with what your app allows.",
+          "Record the two permissions, one improvement and how you checked it using test accounts."
+        ],
+        "example": "Author: read permitted. Other user: read denied.",
+        "output": "A permissions matrix and a documented corrective change.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "A sample app you own and two test accounts."
+      },
+      "labGuide": {
+        "title": "Write a permission test",
+        "task": "A private project has an owner and a visitor. Write one rule for each and a way to verify it with test accounts.",
+        "fields": [
+          "Owner permissions",
+          "Visitor permissions",
+          "Check"
+        ],
+        "example": [
+          "Read and edit",
+          "No access",
+          "Open the same draft in both test accounts."
+        ],
+        "explanation": "The owner can edit a private draft. A visitor without permission should see nothing. The last line says how you would check.",
+        "tryNext": "Give both people the same access. Read the warning and restore the private setting."
+      }
     },
     {
       "id": "science",
@@ -770,7 +1469,32 @@
         "tool-science"
       ],
       "enabled": true,
-      "organizer": "Weybig"
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Write a prediction using the greenhouse example: a lower threshold catches more warm readings.",
+          "Use 22, 26, 29 and 34 °C. Count alerts at or above 30 °C, then at or above 29 °C.",
+          "Repeat the counts. Write your prediction, both results and whether they repeat."
+        ],
+        "example": "At 30 °C only one of four readings triggers an alert.",
+        "output": "A protocol, observations and a repeat-run result.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "Phone notes and the four temperatures in the steps."
+      },
+      "labGuide": {
+        "title": "Compare repeated measurements",
+        "task": "Measure the same task twice under the same conditions. Enter the times in seconds to see the mean and spread.",
+        "fields": [
+          "Trial one",
+          "Trial two"
+        ],
+        "example": [
+          "18",
+          "22"
+        ],
+        "explanation": "The mean is the average time. The range is the gap between the two times. The sample takes 18 and 22 seconds.",
+        "tryNext": "Change 22 to 18. The gap should fall to zero."
+      }
     },
     {
       "id": "business",
@@ -783,6 +1507,74 @@
       "tools": [
         "tool-business"
       ],
+      "enabled": true,
+      "organizer": "Weybig",
+      "guide": {
+        "steps": [
+          "Choose a problem such as missing campus events. Ask one person for permission to take anonymous notes.",
+          "Ask when it last happened, what they did and how much time it cost.",
+          "Summarize their workaround below without names. Add one assumption to test next."
+        ],
+        "example": "A student checks three group chats every evening. Would a single digest help?",
+        "output": "An anonymized problem brief and one assumption to test.",
+        "finish": "Write your own results in the draft box and tap Save practice draft. Open this project again to continue. Enter events separately in Competitions.",
+        "needs": "A willing participant and a place to take anonymous notes."
+      },
+      "labGuide": {
+        "title": "Write a discovery note",
+        "task": "Use a fictional campus example or an anonymous interview. Separate an observation from your next hypothesis.",
+        "fields": [
+          "Problem",
+          "Current workaround",
+          "Next question"
+        ],
+        "example": [
+          "Missed events",
+          "Reads three chats",
+          "Would a daily schedule help?"
+        ],
+        "explanation": "The first line names a problem. The second says what a student does today. The last asks what might help.",
+        "tryNext": "Replace the last question with “What happened the last time you missed an event?” Compare how much you could learn."
+      }
+    },
+    {
+      "id": "integration",
+      "name": "APIs and product integration",
+      "labGuide": {
+        "title": "Look up a mock event",
+        "task": "Ask a simulated event service for one field. Choose E1 or E2 and enter title or room on the second line. This runs offline.",
+        "fields": [
+          "Event ID",
+          "Field to display"
+        ],
+        "example": [
+          "E1",
+          "room"
+        ],
+        "explanation": "E1 is Robotics in Room 4. E2 is Design in Studio 2. A successful lookup returns status 200 and the requested value.",
+        "tryNext": "Change E1 to E9 and run again. A 404 means that event was not found. Try E2 with title to recover."
+      },
+      "tools": [
+        "tool-software",
+        "tool-automation"
+      ],
+      "topic": "integration",
+      "title": "Connect a calendar to an event service",
+      "brief": "Specify a connection between two apps and test the simulated responses.",
+      "outcome": "A field mapping, three test cases, fallback messages and a limitation.",
+      "judging": "Can another learner reproduce the success, missing event and invalid field using the sample service?",
+      "guide": {
+        "steps": [
+          "Choose a calendar field such as room. Describe the event ID sent and the response you expect.",
+          "Run E1 with room and then E9 with room. Copy both status codes and the displayed messages. Try an unsupported field.",
+          "Write what the calendar should display in each case. Identify one issue the mock cannot test, such as a lost connection."
+        ],
+        "example": "E1 → room → 200 → Room 4. E9 → room → 404 → Ask the user to check the event ID.",
+        "output": "A field mapping, three test cases, fallback messages and a limitation.",
+        "needs": "Phone only. Use the mock event lab and draft box.",
+        "review": "Can another learner reproduce the success, missing event and invalid field using the sample service?",
+        "finish": "Record your results below and tap Save practice draft. This does not enter a live event."
+      },
       "enabled": true,
       "organizer": "Weybig"
     }
@@ -973,7 +1765,7 @@
     {
       "id": "social",
       "name": "Social media",
-      "title": "Post for the people you want",
+      "title": "Write a week of posts",
       "body": "Social media marketing means posting where your audience already spends time, such as Instagram, YouTube, LinkedIn or X. Pick one or two platforms, post regularly, and reply to comments. Each platform shows which posts people watched, liked and shared.",
       "question": "Which goal can you check after a week of posting?",
       "choices": [
@@ -989,12 +1781,52 @@
         "mkt-hubspot",
         "mkt-youtube",
         "mkt-linkedin"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open your phone notes and name one college event and its audience.",
+          "Write seven rows, one per day. Give each a channel, idea and caption.",
+          "Pick one number to check after seven days."
+        ],
+        "example": "Monday · Instagram · campus tour · Find our booth by the library.",
+        "output": "A 7-day plan with captions, and the number you will check at the end.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Phone notes and a sample event.",
+        "review": "A 7-day plan with captions, and the number you will check at the end."
+      },
+      "labGuide": {
+        "title": "Create a weekly calendar",
+        "task": "Plan a campus event. Write one caption per day with a channel and add a metric. Preview the week without publishing.",
+        "fields": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun",
+          "Success measure"
+        ],
+        "example": [
+          "Instagram: Meet our team",
+          "LinkedIn: See the brief",
+          "YouTube: Lab demo",
+          "Instagram: Ask a mentor",
+          "LinkedIn: Meet the judges",
+          "Instagram: Join today",
+          "YouTube: Watch the recap",
+          "Count registrations"
+        ],
+        "explanation": "Each line pairs one platform with a post. The last line names what you will count to tell if the plan worked.",
+        "tryNext": "Replace Monday’s caption with an invitation to register. Does it support your goal?"
+      },
+      "workedExample": "A college club wants 20 students to register. It shares a link on Instagram and counts visits to the registration page.",
+      "lessonTitle": "Who is your post for?"
     },
     {
       "id": "content",
       "name": "Content and design",
-      "title": "Make one idea work everywhere",
+      "title": "Plan a short video and poster",
       "body": "Content is what people see: videos, reels, posters, posts and thumbnails. One idea can become a long video, three short reels and a poster. A clear first second, readable text and one message per piece matter more than fancy effects.",
       "question": "A reel loses most viewers in the first two seconds. What do you change first?",
       "choices": [
@@ -1009,12 +1841,44 @@
         "weybig-edi2",
         "mkt-canva",
         "mkt-youtube"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open a blank note and choose one message for a college event.",
+          "Split 30 seconds into a hook, demonstration and invitation. Write what viewers see and hear.",
+          "Use Canva or a paper sketch to turn the invitation into a poster."
+        ],
+        "example": "0–5 seconds: show a robot turning a corner. Ask, “Can yours do this?”",
+        "output": "A reel script (scene by scene) and a poster draft with one clear message.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Phone notes and paper or Canva.",
+        "review": "A reel script (scene by scene) and a poster draft with one clear message."
+      },
+      "labGuide": {
+        "title": "Storyboard a reel",
+        "task": "Write three scenes for a 30-second video. Add the matching poster headline.",
+        "fields": [
+          "0–5 seconds",
+          "5–20 seconds",
+          "20–30 seconds",
+          "Poster headline"
+        ],
+        "example": [
+          "Show a robot",
+          "Demonstrate its route",
+          "Invite viewers to join",
+          "Build a robot this weekend"
+        ],
+        "explanation": "The three time slots show what viewers see first, in the middle and at the end. The last line becomes your poster title.",
+        "tryNext": "Change the first scene to show the robot reaching the goal. Read the scenes in order."
+      },
+      "workedExample": "A cooking video opens with the finished cake. Viewers immediately see what they will learn to make.",
+      "lessonTitle": "What makes people keep watching?"
     },
     {
       "id": "ads",
       "name": "Paid ads",
-      "title": "Spend where it works",
+      "title": "Compare three ads",
       "body": "Paid ads put your message in front of chosen people for money, on Google, YouTube, Instagram or Facebook. Start small, try two or three versions of the ad, and keep the one that turns the most views into clicks or sign-ups. The free ad libraries show what others are running.",
       "question": "Ad A got 40 clicks from 2,000 views. Ad B got 15 clicks from 500 views. Which turns views into clicks better?",
       "choices": [
@@ -1031,12 +1895,40 @@
         "mkt-ads-transparency",
         "mkt-skillshop",
         "mkt-blueprint"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open Meta Ad Library below, choose your country and search for one brand.",
+          "Pick three ads. Copy the action each asks the viewer to take into a note.",
+          "Choose one ad to test first and explain why. The ad lab below lets you compare sample click rates."
+        ],
+        "example": "Ad A asks people to book a demo. I would test it because the next step is clear.",
+        "output": "Three ads, their call to action, and which one you would test first, and why.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "An ad library and a place to take notes. No ad spend.",
+        "review": "Three ads, their call to action, and which one you would test first, and why."
+      },
+      "labGuide": {
+        "title": "Compare ad performance",
+        "task": "Enter impressions and clicks from a sample ad. Change the figures to compare its click rate with a 2% benchmark.",
+        "fields": [
+          "Views",
+          "Clicks"
+        ],
+        "example": [
+          "500",
+          "15"
+        ],
+        "explanation": "Divide 15 clicks by 500 views and multiply by 100. The result is 3 clicks per 100 views, above the 2% target.",
+        "tryNext": "Change clicks to 5 and run again. Compare 1% with the target."
+      },
+      "workedExample": "A click rate tells you how many people click per 100 views. Divide clicks by views and multiply by 100. For 5 clicks from 100 views, the rate is 5%.",
+      "lessonTitle": "How to compare click rates"
     },
     {
       "id": "seo",
       "name": "SEO (search)",
-      "title": "Be found when people search",
+      "title": "Write a page people can find",
       "body": "SEO helps people find your page or video when they search on Google or YouTube. Use the words your audience actually types, write a clear title and description, and make the page answer the question. There is no trick that replaces a useful page.",
       "question": "Where do you find the words people really search for?",
       "choices": [
@@ -1051,13 +1943,43 @@
         "mkt-seo-guide",
         "mkt-trends",
         "mkt-semrush"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open Google Trends below and enter a topic such as college robotics.",
+          "Check related queries and collect five phrases with their sources.",
+          "Write a title and a short description using the strongest phrase naturally."
+        ],
+        "example": "Title: Build your first college robotics project.",
+        "output": "Five phrases with where you found them, plus one title and one description.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Google Trends and a notebook.",
+        "review": "Five phrases with where you found them, plus one title and one description."
+      },
+      "labGuide": {
+        "title": "Draft a search result",
+        "task": "Pick a phrase someone might search for. Write a title and description and inspect the preview.",
+        "fields": [
+          "Search phrase",
+          "Page title",
+          "Description"
+        ],
+        "example": [
+          "robotics club",
+          "Join the robotics club",
+          "Build your first virtual robot on Saturday."
+        ],
+        "explanation": "The first line is what a student searches for. The title should make it clear the page answers that search.",
+        "tryNext": "Replace the title with “Welcome”. See whether it still includes the search phrase."
+      },
+      "workedExample": "A student searches for “robotics clubs near me”. A page called “Robotics clubs in Pune” tells them more than a page called “Welcome”.",
+      "lessonTitle": "How people find your page"
     },
     {
       "id": "email",
       "name": "Email and WhatsApp",
-      "title": "Message people who asked to hear from you",
-      "body": "Email and WhatsApp reach people directly, so only message those who agreed to it, and make it easy to stop. A short subject, one message and one clear next step work best. In Weybig, email, WhatsApp and follow-ups live in Ekko.",
+      "title": "Draft two invitations",
+      "body": "Email and WhatsApp reach people directly, so only message those who agreed to it, and make it easy to stop. A short subject, one message and one clear next step work best.",
       "question": "Who should get your campaign email?",
       "choices": [
         "People who signed up and agreed to hear from you",
@@ -1072,13 +1994,43 @@
         "mkt-mailchimp",
         "mkt-whatsapp",
         "mkt-hubspot"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open a blank note. Assume a student has just registered for an event.",
+          "Draft a welcome email with a subject and one action. Rewrite it as a short WhatsApp message.",
+          "Add an opt-out to both drafts. Keep them unsent."
+        ],
+        "example": "Welcome to the robotics day. Check the schedule before Friday. Reply STOP to opt out.",
+        "output": "Both messages, each with one next step and a way to stop receiving them.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Phone notes. Keep both messages unsent.",
+        "review": "Both messages, each with one next step and a way to stop receiving them."
+      },
+      "labGuide": {
+        "title": "Prepare a welcome sequence",
+        "task": "Draft two unsent invitations. Include a next step and an opt-out in each.",
+        "fields": [
+          "Email subject",
+          "Email body",
+          "WhatsApp draft"
+        ],
+        "example": [
+          "You are registered",
+          "Check the schedule. Reply STOP to opt out.",
+          "See the schedule today. Reply STOP to opt out."
+        ],
+        "explanation": "The subject is the email title. The next lines are two messages. Each should explain how to stop receiving updates.",
+        "tryNext": "Remove the STOP sentence from one message. Check the wording count. These are unsent drafts."
+      },
+      "workedExample": "A student ticks “Send me club updates”. You send a welcome note with one link and explain how to stop receiving messages.",
+      "lessonTitle": "Who wants to hear from you?"
     },
     {
       "id": "crm",
       "name": "CRM, leads and follow-up",
-      "title": "Keep every lead in one place",
-      "body": "A lead is a person who showed interest, for example by signing up. A CRM keeps each lead, what was said and what happens next in one place, so nobody is forgotten. Quick, polite follow-up turns interest into customers. In Weybig, CRM and leads live in Ekko.",
+      "title": "Plan three follow-ups",
+      "body": "A lead is a person who showed interest, for example by signing up. A CRM keeps each lead, what was said and what happens next in one place, so nobody is forgotten. Quick, polite follow-up turns interest into customers.",
       "question": "Someone signed up yesterday. What should the CRM show?",
       "choices": [
         "Who they are, where they came from and the next step with a date",
@@ -1092,12 +2044,42 @@
         "weybig-ekko",
         "mkt-hubspot",
         "mkt-forms"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open a spreadsheet. Add columns for alias, interest, status and next contact date.",
+          "Enter three fictional students and give each a different status.",
+          "Write the next three follow-up steps with dates."
+        ],
+        "example": "Student A · robotics · interested · send overview on Monday.",
+        "output": "A sheet with columns, three sample leads and the follow-up plan.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "A spreadsheet and three fictional names.",
+        "review": "A sheet with columns, three sample leads and the follow-up plan."
+      },
+      "labGuide": {
+        "title": "Build a follow-up sheet",
+        "task": "Use fictional names. For each row give an interest, status and next action with a date.",
+        "fields": [
+          "Lead A",
+          "Lead B",
+          "Lead C"
+        ],
+        "example": [
+          "AI • new • send brief Monday",
+          "Robotics • replied • call Tuesday",
+          "Design • joined • welcome Friday"
+        ],
+        "explanation": "Each line is a different student. List what interests them, what has happened and when to follow up.",
+        "tryNext": "Remove Monday from the first line. Check which follow-up now lacks a date."
+      },
+      "workedExample": "A club records “Sam asked about fees on Monday. Priya will send the fee list on Tuesday.” The team now knows who should act and when.",
+      "lessonTitle": "What is a lead?"
     },
     {
       "id": "analytics",
       "name": "Analytics",
-      "title": "Measure what happened",
+      "title": "Compare where visitors came from",
       "body": "Analytics shows what people did: views, clicks, sign-ups and where they came from. Decide before the campaign which number matters, then compare before and after. A big number that leads nowhere, such as views with no sign-ups, is not success.",
       "question": "Which number tells you the campaign worked, if the goal was sign-ups?",
       "choices": [
@@ -1113,12 +2095,42 @@
         "mkt-ga-demo",
         "mkt-looker",
         "mkt-skillshop"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open the Google Analytics demo account below and choose a GA4 property.",
+          "Go to Reports → Acquisition → Traffic acquisition. Set last month and sort by sessions.",
+          "Copy the top three sources and session counts into a note. Propose a test for one source."
+        ],
+        "example": "Organic search: 120 sessions. Test a more specific page title.",
+        "output": "The three sources with numbers, and one idea you would test because of them.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Google Analytics demo account and a Google sign-in.",
+        "review": "The three sources with numbers, and one idea you would test because of them."
+      },
+      "labGuide": {
+        "title": "Rank traffic sources",
+        "task": "Use sample session counts for three channels. Compare the largest source with total sessions.",
+        "fields": [
+          "Search",
+          "Social",
+          "Referral"
+        ],
+        "example": [
+          "120",
+          "80",
+          "35"
+        ],
+        "explanation": "A session is one visit. Each line counts visits from one source. The largest count identifies the busiest source.",
+        "tryNext": "Change Social to 150. Did it overtake Search?"
+      },
+      "workedExample": "A poster gets 100 views and 4 registrations. A club message gets 30 views and 9 registrations. For a registration goal, the club message did better.",
+      "lessonTitle": "Which number shows success?"
     },
     {
       "id": "landing",
       "name": "Landing pages and forms",
-      "title": "One page, one action",
+      "title": "Design a sign-up form",
       "body": "A landing page is where a campaign sends people. It should say what they get, why it matters and ask for one action, such as signing up. A short form gets more sign-ups than a long one, and a QR code brings people from posters.",
       "question": "What should a campaign landing page ask visitors to do?",
       "choices": [
@@ -1133,12 +2145,44 @@
         "mkt-forms",
         "mkt-canva",
         "mkt-hubspot"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Open Google Forms below and create a blank event form.",
+          "Write up to four questions. Preview the form and check who can access it.",
+          "Keep the form link and draft a headline and QR placement in your notes."
+        ],
+        "example": "Headline: Join the Saturday build day. QR below the schedule.",
+        "output": "The form link, the page text and the QR code idea for the poster.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Google Forms and a Google sign-in.",
+        "review": "The form link, the page text and the QR code idea for the poster."
+      },
+      "labGuide": {
+        "title": "Prototype a signup form",
+        "task": "Draft a headline and two questions. Add a clear button label. Preview the form without collecting data.",
+        "fields": [
+          "Headline",
+          "Question one",
+          "Question two",
+          "Button"
+        ],
+        "example": [
+          "Join build day",
+          "Which track?",
+          "Which session?",
+          "Reserve my seat"
+        ],
+        "explanation": "The headline tells visitors why to sign up. Two questions collect details. The button describes what happens next.",
+        "tryNext": "Change the button to “Submit”. Which version makes the next step clearer?"
+      },
+      "workedExample": "A poster promises a free workshop. Its link opens a page with the date and a single button labelled “Reserve a seat”.",
+      "lessonTitle": "What makes a sign-up page clear?"
     },
     {
       "id": "referrals",
       "name": "Influencers and referrals",
-      "title": "Let people bring people",
+      "title": "Track invitations",
       "body": "Referrals reward people for bringing others, often with a personal link or code. Influencers are people whose audience trusts them. Paid or gifted posts must be labelled as ads. Count sign-ups per link or code to see who really brought people.",
       "question": "How do you know which person brought the most sign-ups?",
       "choices": [
@@ -1146,19 +2190,47 @@
         "Ask them afterwards"
       ],
       "answer": 0,
-      "why": "A personal link or code counts sign-ups by itself.",
+      "why": "Record the code with each registration, then count the registrations for each code.",
       "task": "Plan a referral idea for a college club: who shares, what they share and what they get.",
       "outcome": "The plan, the message to share and how you will count results.",
       "tools": [
         "mkt-hubspot",
         "mkt-blueprint",
         "mkt-youtube"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Pick a club and write down who can invite a friend.",
+          "Draft a short invitation and describe any reward. Use a sample referral code.",
+          "Explain how you would count unique registrations per code."
+        ],
+        "example": "Invite a classmate using CLUB7. Count confirmed sign-ups with that code.",
+        "output": "The plan, the message to share and how you will count results.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Phone notes and a fictional club.",
+        "review": "The plan, the message to share and how you will count results."
+      },
+      "labGuide": {
+        "title": "Measure referral success",
+        "task": "Enter the number invited and the number who registered. Test what happens if twice as many register.",
+        "fields": [
+          "Invitations",
+          "Registrations"
+        ],
+        "example": [
+          "80",
+          "12"
+        ],
+        "explanation": "Twelve people registered from 80 invitations. That is 15 registrations per 100 invitations.",
+        "tryNext": "Change 12 to 24. The registration rate should double."
+      },
+      "workedExample": "Meena shares code M and Jay shares code J. Six students register with M and two with J. The codes show which invitation brought each person.",
+      "lessonTitle": "How referral codes work"
     },
     {
       "id": "research",
       "name": "Market research",
-      "title": "Learn before you spend",
+      "title": "Compare three offers",
       "body": "Market research finds out who your audience is, what they need and what others already offer. Free tools show search trends and running ads. Talking to five real people often teaches more than a day of guessing.",
       "question": "What is the quickest honest way to check that people want your idea?",
       "choices": [
@@ -1174,12 +2246,46 @@
         "mkt-ad-library",
         "mkt-ads-transparency",
         "mkt-semrush"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Search Google Trends below for your product category and choose a region.",
+          "Find three competing brands in an ad library. Record each promise and its source.",
+          "Write who the ads target and one need they overlook."
+        ],
+        "example": "All three advertise speed. None mentions offline use.",
+        "output": "Audience, three competitors with what they say in ads, and one gap you found.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Google Trends and an ad library.",
+        "review": "Audience, three competitors with what they say in ads, and one gap you found."
+      },
+      "labGuide": {
+        "title": "Compare three offers",
+        "task": "Use sample brands or public ads. Note what each promises, then identify a gap.",
+        "fields": [
+          "Audience",
+          "Offer A",
+          "Offer B",
+          "Offer C",
+          "Gap"
+        ],
+        "example": [
+          "Students",
+          "Fast setup",
+          "Low cost",
+          "Free trial",
+          "No offline access"
+        ],
+        "explanation": "List who the ads target and three promises. The last line names something all three leave out.",
+        "tryNext": "Change one offer to include offline access. Does the gap still apply?"
+      },
+      "workedExample": "Before making a study app, ask five classmates how they revised yesterday. Compare their answers with the study tools they already use.",
+      "lessonTitle": "How to check if people want an idea"
     },
     {
       "id": "offline",
       "name": "Offline and events",
-      "title": "Bring the real world online",
+      "title": "Make a trackable poster",
       "body": "Posters, stalls, college events and flyers still work, especially when they link to something online. A QR code on a poster can open the sign-up page, so you can count how many people the poster brought.",
       "question": "How can you count the sign-ups a poster brought?",
       "choices": [
@@ -1194,39 +2300,277 @@
         "weybig-edi2",
         "mkt-canva",
         "mkt-forms"
-      ]
+      ],
+      "guide": {
+        "steps": [
+          "Choose an event and a public event link. Open Canva below or sketch on paper.",
+          "Add the time, venue and call to action. Create a QR code for the link and scan it to verify the destination.",
+          "List where you have permission to display the poster."
+        ],
+        "example": "Robotics day · Saturday at 10 · Library hall · Scan to join.",
+        "output": "The poster draft, the link behind its QR code and the places it will go.",
+        "finish": "Save your finished project in your chosen tool. Your lesson checkmark records the question only. No posting is required.",
+        "needs": "Paper or Canva, a link and a phone camera.",
+        "review": "The poster draft, the link behind its QR code and the places it will go."
+      },
+      "labGuide": {
+        "title": "Draft a campus poster",
+        "task": "Create a text mockup with a location, time and destination for a QR code. Test the link separately before printing.",
+        "fields": [
+          "Headline",
+          "When and where",
+          "Call to action",
+          "QR destination"
+        ],
+        "example": [
+          "Build day",
+          "Saturday, Library hall",
+          "Scan to register",
+          "https://weybig.com/"
+        ],
+        "explanation": "The first three lines are poster text. The last is the web address a QR code would open. This preview does not generate a code.",
+        "tryNext": "Replace the link with your event page. Check the website name and test the link separately."
+      },
+      "workedExample": "Put a different QR code on each campus poster. A QR code is a square pattern a phone can scan to open a link. Count registrations from each link.",
+      "lessonTitle": "How a poster leads to a sign-up"
+    },
+    {
+      "id": "gtm",
+      "name": "Go-to-market strategy (GTM)",
+      "labGuide": {
+        "title": "Test a launch channel",
+        "task": "Compare two ways of reaching students. Use sample counts for the same seven days. A first save means one student used the calendar.",
+        "fields": [
+          "Channel",
+          "Students reached",
+          "Students who saved an event",
+          "Target saves"
+        ],
+        "example": [
+          "Club coordinators",
+          "100",
+          "12",
+          "10"
+        ],
+        "explanation": "12 of 100 students saved an event. That is 12% and two saves above the target. Look at both the rate and the total.",
+        "tryNext": "Replace the four lines with Campus stall, 40, 8 and 10 on separate lines. The rate rises to 20%, but did the stall reach the target?"
+      },
+      "tools": [
+        "mkt-hubspot",
+        "mkt-trends",
+        "tool-business"
+      ],
+      "body": "A go-to-market strategy is a plan for finding your first customers. Choose one group, identify a problem, offer a specific benefit and pick a way to reach them. Decide what action will count as success.",
+      "question": "Which launch plan can you test next week?",
+      "choices": [
+        "Ask two clubs to share the calendar and count first event saves",
+        "Tell everyone the app is exciting"
+      ],
+      "answer": 0,
+      "why": "The first plan names a group, a way to reach it and an action you can count.",
+      "lessonTitle": "How do you reach your first customers?",
+      "workedExample": "Students miss club events because notices are scattered. Offer one weekly calendar through club coordinators. Aim for 10 students to add an event in seven days.",
+      "title": "Plan a seven-day launch",
+      "task": "Launch a fictional campus calendar to one student group. Choose a way to reach them and a backup plan.",
+      "outcome": "Audience, problem, offer, two channel results, seven-day schedule and a decision rule.",
+      "guide": {
+        "steps": [
+          "Day 1. Choose a group, describe the problem in their words and write a one-sentence offer. Pick one action that shows they used it.",
+          "Days 2–6. Draft an invitation for two channels. Use the lab to compare their expected reach and first saves against one target. Label estimates as simulated.",
+          "Day 7. Choose the channel most likely to reach your target. Explain what you would change if it missed and what you would measure next."
+        ],
+        "example": "First-year students • Never miss a club meeting • Club coordinators • 12 expected saves against a goal of 10.",
+        "output": "Audience, problem, offer, two channel results, seven-day schedule and a decision rule.",
+        "needs": "Phone notes and the launch channel lab. No publishing or ad spend.",
+        "review": "Can another student tell whom to reach, what to say, where to say it and how to judge the launch?",
+        "finish": "Record your results below and tap Save practice draft. This does not enter a live event."
+      }
+    },
+    {
+      "id": "pmf",
+      "name": "Product-market fit (PMF)",
+      "labGuide": {
+        "title": "Compare repeat use",
+        "task": "Compare two groups over the same time window. Count only people who tried the product and then came back the following week.",
+        "fields": [
+          "Group A starters",
+          "Group A returning",
+          "Group B starters",
+          "Group B returning"
+        ],
+        "example": [
+          "20",
+          "12",
+          "40",
+          "16"
+        ],
+        "explanation": "A group of people who started together is called a cohort. Divide returning users by starters in each group. A has 60% repeat use and B has 40%, even though B has more returning users.",
+        "tryNext": "Change the last line to 28. Which group now has the higher rate? Write one interview question to explore why."
+      },
+      "tools": [
+        "mkt-forms",
+        "mkt-ga-demo",
+        "tool-business"
+      ],
+      "body": "Product-market fit means a particular group finds your product useful enough to keep choosing it. Look at repeat use and ask what problem it solves. A successful launch alone cannot establish fit.",
+      "question": "What gives stronger evidence of continuing value?",
+      "choices": [
+        "A large number of launch views",
+        "The same students return and explain what they rely on"
+      ],
+      "answer": 1,
+      "why": "Repeat use plus a reason tells you more about a real need. A small sample is only a clue.",
+      "lessonTitle": "Do people keep using your product?",
+      "workedExample": "Twenty students try a timetable. Twelve return the next week. Ask returning students what helped, and ask others what got in the way.",
+      "title": "Test a product-market fit hypothesis",
+      "task": "Find which group might benefit most from a study planner and design a follow-up test.",
+      "outcome": "Two repeat-use rates, one hypothesis, a limitation, two interview questions and a follow-up experiment.",
+      "guide": {
+        "steps": [
+          "Choose two groups, such as exam candidates and weekly study clubs. Predict which one will return more often and why.",
+          "Run the lab with sample counts. Record the time window, counts, rates and one possible reason for the difference.",
+          "Ask what people used before and what would happen if the planner disappeared. Record questions separately from real answers. Choose one improvement to test next."
+        ],
+        "example": "Study clubs returned more often in the sample. A weekly reminder could explain it. Ask what prompted the return.",
+        "output": "Two repeat-use rates, one hypothesis, a limitation, two interview questions and a follow-up experiment.",
+        "needs": "The repeat-use lab and fictional data. Use anonymous notes if anyone volunteers feedback.",
+        "review": "Are the time periods comparable? Does your conclusion separate observed behaviour from assumptions?",
+        "finish": "Record your results below and tap Save practice draft. This does not enter a live event."
+      }
+    },
+    {
+      "id": "positioning",
+      "name": "Brand positioning and messaging",
+      "labGuide": {
+        "title": "Build a positioning statement",
+        "task": "Turn four short phrases into a message you can read aloud.",
+        "fields": [
+          "Audience",
+          "Current alternative",
+          "Product",
+          "What people can do"
+        ],
+        "example": [
+          "Club coordinators",
+          "five separate chats",
+          "Club Calendar",
+          "update every member with one edit"
+        ],
+        "explanation": "The first two lines explain the audience and what they use now. The last two name the product and the benefit. The preview combines all four.",
+        "tryNext": "Change the audience to Students and the benefit to see every meeting in one place. Which alternative would students recognise?"
+      },
+      "tools": [
+        "mkt-hubspot",
+        "mkt-canva"
+      ],
+      "body": "Positioning describes who a product is for, which alternative they use today and what makes your offer useful. Messaging puts that difference into words a customer understands.",
+      "question": "Which message explains a concrete advantage?",
+      "choices": [
+        "The ultimate platform for everyone",
+        "Change a club date once instead of editing five chats"
+      ],
+      "answer": 1,
+      "why": "A specific comparison helps a customer recognise the problem and picture the benefit.",
+      "lessonTitle": "Why would someone choose your product?",
+      "workedExample": "Club coordinators copy updates into several chats. A shared calendar lets them edit a date once and show the change to everyone.",
+      "title": "Write two messages for one product",
+      "task": "Present the same calendar to students and club coordinators.",
+      "outcome": "Two audiences, two alternatives, two headlines and supporting evidence for each.",
+      "guide": {
+        "steps": [
+          "List what each group uses today and a frustration specific to that group.",
+          "Run the lab once per group. Rewrite each preview as a headline and a one-sentence explanation.",
+          "Name a feature or demo that supports each claim. Remove any promise you cannot demonstrate."
+        ],
+        "example": "For coordinators • Change the venue once. Show members the updated event page.",
+        "output": "Two audiences, two alternatives, two headlines and supporting evidence for each.",
+        "needs": "Phone notes and the message lab.",
+        "review": "Can a reader identify the intended audience and a benefit they can verify?",
+        "finish": "Record your results below and tap Save practice draft. This does not enter a live event."
+      }
+    },
+    {
+      "id": "pricing",
+      "name": "Pricing and packaging",
+      "labGuide": {
+        "title": "Compare two offers",
+        "task": "Estimate the monthly result of a fictional design service. Enter rupees as numbers without symbols. No payment is made.",
+        "fields": [
+          "Price per order",
+          "Delivery cost per order",
+          "Orders per month",
+          "Monthly fixed cost"
+        ],
+        "example": [
+          "100",
+          "40",
+          "10",
+          "300"
+        ],
+        "explanation": "Ten orders bring in ₹1,000. Delivery costs ₹400 and fixed costs are ₹300. The model leaves ₹300. Five orders cover all costs.",
+        "tryNext": "Offer a larger pack for 150 with a delivery cost of 60. Estimate six orders and keep fixed costs at 300. Compare the result with the first offer."
+      },
+      "tools": [
+        "tool-business",
+        "mkt-forms"
+      ],
+      "body": "Packaging decides what is included. Pricing decides what a customer pays. To compare two offers, estimate how many people might buy each and subtract the cost of delivering them.",
+      "question": "Which amount is left from one ₹100 sale after a ₹40 delivery cost?",
+      "choices": [
+        "₹60",
+        "₹100"
+      ],
+      "answer": 0,
+      "why": "Subtract the delivery cost from the price. You still have to cover fixed costs.",
+      "lessonTitle": "How do you choose what to charge?",
+      "workedExample": "A fictional poster service charges ₹100 per poster and spends ₹40 to make it. Each sale leaves ₹60 toward fixed costs such as a monthly subscription.",
+      "title": "Design a basic and premium package",
+      "task": "Create two offers for a fictional student poster service. Keep Weybig participation free.",
+      "outcome": "Two packages, assumptions, monthly results, a lower-demand test and a recommendation.",
+      "guide": {
+        "steps": [
+          "List what each package includes, such as one poster or a poster plus two revisions.",
+          "Estimate delivery cost, price, monthly orders and fixed costs. Run each offer separately and record the monthly result.",
+          "Reduce expected orders by half and run again. Explain which offer you would test first and how you would ask customers about price."
+        ],
+        "example": "Basic • One poster • ₹100 per order • Five orders cover the sample costs.",
+        "output": "Two packages, assumptions, monthly results, a lower-demand test and a recommendation.",
+        "needs": "Phone notes and the offer calculator. No real sales.",
+        "review": "Do the calculations include both variable and fixed costs, with estimates labelled?",
+        "finish": "Record your results below and tap Save practice draft. This does not enter a live event."
+      }
     }
   ],
   "help": [
     {
       "id": "start",
       "title": "Start here",
-      "body": "The app has four tabs. Hackathons: 14 free practice challenges. Marketing: 11 free marketing lessons with practice tasks. Competitions: choose the Weybig Hackathon or the Weybig Marketing Competition, see the details and enter. Help: this guide, and Learn the basics (14 short AI lessons and 3 hands-on labs) at the top. You do not need an account to learn and practise; your work is saved on this phone. An email is needed only to enter a competition or to connect a coding agent."
+      "body": "Choose Technical or Marketing. Learn teaches one idea. Labs lets you try it with sample data. Challenges gives you a project to complete. Switch tabs to keep the same group. Competitions lists live events."
     },
     {
       "id": "practice",
       "title": "Learn the basics",
-      "body": "At the top of Help, tap Learn the basics. Choose a subject, read the short lesson and answer the question. A wrong answer shows Try again; the right answer marks the lesson complete on this phone. Each subject lists free resources to go further."
+      "body": "Open Learn and choose a topic. Read the explanation and example, then answer one question. A correct answer saves a checkmark. Open Labs to practise with the same topic."
     },
     {
       "id": "labs",
       "title": "What is a hands-on lab?",
-      "body": "A lab is a small experiment that runs inside this app, with no internet, account or install. Each lab gives you a task and sample data. You change one setting, say what you expect, run it, and the app checks your answer. There are three: Find the right note (AI agents), Set a temperature alert (Automation) and Pick the winning ad (Marketing). Open them from Help, Learn the basics, under Hands-on labs."
+      "body": "Open Labs, select Technical or Marketing, then tap a topic. Load the sample, run it and compare your result. Return to Challenges for the full project."
     },
     {
       "id": "lab-steps",
       "title": "How to do a lab",
-      "body": "1. Read the task and the sample data. 2. Write what you expect to happen. 3. Change the setting and tap Run experiment. 4. Read the result rows. If the check has not passed, change the setting and run again. 5. When it passes, write what you learned and tap Save to notebook. Open the lab again later to see your saved work."
+      "body": "Tap Load sample and Run lab. Compare the result with the example. Change one line, run again and review the difference. Save lab inputs keeps one version per topic on this phone. To see your result later, reopen the lab and run again. Practice and Hackathons share that version. For the three extra experiments under Hands-on labs, predict the result, run the experiment and save your findings to the notebook."
     },
     {
       "id": "hackathons",
-      "title": "Hackathons: practice challenges",
-      "body": "The Hackathons tab has 14 practice challenges. Each has a brief, what to make and what judges look for. A practice draft stays on this phone and is not sent to judges. The real Weybig Hackathon is in the Competitions tab."
+      "title": "How do I start a technical challenge?",
+      "body": "In Challenges choose Technical, then a topic. Read the requirements, try the lab and save a draft. Use Learn the basics if you need a refresher. Enter live events under Competitions."
     },
     {
       "id": "marketing",
-      "title": "Marketing lessons",
-      "body": "The Marketing tab has 11 lessons (social media, content, ads, search, email, CRM, analytics, landing pages, referrals, research and events). Each has a lesson, a question, a practice task and free resources. The real Weybig Marketing Competition is in the Competitions tab."
+      "title": "Where are the marketing topics?",
+      "body": "Choose Marketing in Learn, Labs or Challenges. All 15 topics appear in each tab. Lesson checkmarks, lab inputs and project drafts are separate. Marketing drafts stay on this device."
     },
     {
       "id": "competitions",

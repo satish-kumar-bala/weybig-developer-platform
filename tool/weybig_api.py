@@ -31,7 +31,10 @@ CORS = {
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
 }
 SECTION_HELP = {
-    "basics": "Practice lessons (14 subjects)",
+    "learn": "Technical and marketing lessons",
+    "labs": "Hands-on exercises by topic",
+    "challenges": "Technical and marketing projects",
+    "basics": "Practice lessons (15 subjects)",
     "hackathons": "Practice hackathon challenges",
     "marketing": "Marketing topics",
     "help": "Help topics",

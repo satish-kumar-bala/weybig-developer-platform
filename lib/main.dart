@@ -31,6 +31,7 @@ class PilotApp extends StatelessWidget {
       navigationBarTheme: const NavigationBarThemeData(
         backgroundColor: Colors.white,
         indicatorColor: lime,
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11)),
       ),
     ),
     home: const Studio(),
@@ -151,6 +152,13 @@ class Studio extends StatefulWidget {
 
 class _StudioState extends State<Studio> with WidgetsBindingObserver {
   int tab = 0;
+  bool marketing = false;
+  String get activeSection => switch (sections[tab]) {
+    'learn' => marketing ? 'marketing' : 'basics',
+    'labs' => marketing ? 'marketingLabs' : 'technicalLabs',
+    'challenges' => marketing ? 'campaigns' : 'hackathons',
+    final other => other,
+  };
   Future<(SharedPreferences, AcademyCatalog)> load() async {
     final loaded = (await SharedPreferences.getInstance(), await loadCatalog());
     sync(loaded.$1);
@@ -212,10 +220,13 @@ class _StudioState extends State<Studio> with WidgetsBindingObserver {
       }
       return Scaffold(
         body: CatalogPage(
-          key: ValueKey(sections[tab]),
+          key: ValueKey(activeSection),
           catalog: data.$2,
           prefs: data.$1,
-          section: sections[tab],
+          section: activeSection,
+          onGroup: tab < 3
+              ? (value) => setState(() => marketing = value)
+              : null,
           root: true,
         ),
         bottomNavigationBar: NavigationBar(
@@ -223,14 +234,19 @@ class _StudioState extends State<Studio> with WidgetsBindingObserver {
           onDestinationSelected: (v) => setState(() => tab = v),
           destinations: const [
             NavigationDestination(
-              key: ValueKey('pick-hackathons'),
-              icon: Icon(Icons.lightbulb_outline),
-              label: 'Hackathons',
+              key: ValueKey('pick-basics'),
+              icon: Icon(Icons.school_outlined),
+              label: 'Learn',
             ),
             NavigationDestination(
-              key: ValueKey('pick-marketing'),
-              icon: Icon(Icons.campaign_outlined),
-              label: 'Marketing',
+              key: ValueKey('pick-labs'),
+              icon: Icon(Icons.science_outlined),
+              label: 'Labs',
+            ),
+            NavigationDestination(
+              key: ValueKey('pick-challenges'),
+              icon: Icon(Icons.lightbulb_outline),
+              label: 'Challenges',
             ),
             NavigationDestination(
               key: ValueKey('pick-competitions'),
@@ -315,118 +331,140 @@ class _ExperimentState extends State<Experiment> {
         leading: const BackButton(key: ValueKey('back')),
         title: Text(lab.track),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PageBanner(lab.title, lab.track, Icons.science_outlined),
-            const SizedBox(height: 12),
-            WorkControls(
-              prefs: widget.store,
-              id: lab.name,
-              title: lab.title,
-              checkpoint: () async {
-                if (!await widget.store.setString(
-                  lab.name,
-                  jsonEncode({
-                    'input': input.text,
-                    'hypothesis': hypothesis.text,
-                    'findings': findings.text,
-                    'ran': result != null,
-                  }),
-                )) {
-                  throw StateError('save');
-                }
-              },
-              clear: () async {
-                if (!await widget.store.remove(lab.name)) {
-                  throw StateError('delete');
-                }
-                input.text = lab.starter;
-                hypothesis.clear();
-                findings.clear();
-                result = null;
-              },
-              refresh: () => setState(() {}),
-            ),
-            if (widget.store.getBool('paused.${lab.name}') == true)
-              const Text('Experiment paused. Resume to continue.')
-            else ...[
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageBanner(lab.title, lab.track, Icons.science_outlined),
               const SizedBox(height: 12),
-              Card(
-                key: const ValueKey('lab-howto'),
-                color: lime,
-                elevation: 0,
-                child: const Padding(
-                  padding: EdgeInsets.all(14),
-                  child: Text(
-                    'How this lab works: 1. Read the task and the data. '
-                    '2. Write what you expect. 3. Change the setting and tap '
-                    'Run experiment. 4. When the check passes, write what you '
-                    'learned and save it. Everything runs on this phone, '
-                    'offline.',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text('Task', style: Theme.of(context).textTheme.titleMedium),
-              Text(lab.brief),
-              const SizedBox(height: 12),
-              Text(lab.data),
-              const SizedBox(height: 8),
-              Text(
-                'What you learn: ${lab.learn}',
-                style: const TextStyle(fontStyle: FontStyle.italic),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                key: const ValueKey('hypothesis'),
-                controller: hypothesis,
-                decoration: const InputDecoration(
-                  labelText: 'What do you expect?',
-                ),
-              ),
-              TextField(
-                key: const ValueKey('input'),
-                controller: input,
-                decoration: InputDecoration(labelText: lab.field),
-                onChanged: (_) => setState(() => result = null),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const ValueKey('run'),
-                onPressed: () => setState(() => result = lab.run(input.text)),
-                child: const Text('Run experiment'),
-              ),
-              if (result case final r?) ...[
-                const SizedBox(height: 16),
+              if (widget.store.getBool('paused.${lab.name}') == true)
+                const Text('Experiment paused. Resume to continue.')
+              else ...[
+                const SizedBox(height: 12),
                 Text(
-                  r.passed
-                      ? 'Acceptance check passed'
-                      : 'Not passed yet: change the setting and run again',
-                  key: const ValueKey('verdict'),
+                  '1. Your task',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                SelectableText(r.log, key: const ValueKey('output')),
+                Text(lab.brief),
+                const SizedBox(height: 12),
+                Text(lab.data),
+                const SizedBox(height: 8),
+                Text(
+                  'What you learn: ${lab.learn}',
+                  style: const TextStyle(fontStyle: FontStyle.italic),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '2. How this lab works',
+                  key: const ValueKey('lab-howto'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(switch (lab) {
+                  Lab.retrieval =>
+                    'Predict which note contains the word “moisture”. Leave that word in the search box for your first run. Then try “air” and compare the note you find.',
+                  Lab.automation =>
+                    'Predict which temperatures will trigger an alert at 30 °C. Try the starting value first, then change it to 29 and compare.',
+                  Lab.ads =>
+                    'Predict which ad gets the most clicks per 100 views. Try C first. Divide clicks by views and multiply by 100, then try the ad with the highest rate.',
+                }),
+                const Text(
+                  'Write your prediction if you like, then tap Run experiment.',
+                ),
+                const SizedBox(height: 16),
                 TextField(
-                  key: const ValueKey('findings'),
-                  controller: findings,
-                  minLines: 2,
-                  maxLines: 5,
+                  key: const ValueKey('hypothesis'),
+                  controller: hypothesis,
+                  maxLines: 4,
+                  minLines: 1,
                   decoration: const InputDecoration(
-                    labelText: 'Findings and limitations',
+                    labelText: 'What do you expect?',
                   ),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  key: const ValueKey('save'),
-                  onPressed: saving ? null : save,
-                  child: const Text('Save to notebook'),
+                const SizedBox(height: 20),
+                TextField(
+                  key: const ValueKey('input'),
+                  controller: input,
+                  decoration: InputDecoration(labelText: lab.field),
+                  onChanged: (_) => setState(() => result = null),
                 ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  key: const ValueKey('run'),
+                  onPressed: () => setState(() => result = lab.run(input.text)),
+                  child: const Text('Run experiment'),
+                ),
+                if (result case final r?) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    r.passed
+                        ? 'Acceptance check passed'
+                        : 'Not passed yet: change the setting and run again',
+                    key: const ValueKey('verdict'),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  SelectableText(r.log, key: const ValueKey('output')),
+                  const SizedBox(height: 12),
+                  Text(
+                    '3. Explain what happened',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    r.passed
+                        ? 'Write what worked and why. Tap Save to notebook to keep the result.'
+                        : 'Compare this result with your prediction. Change the input above and run again.',
+                  ),
+
+                  const SizedBox(height: 20),
+                  TextField(
+                    key: const ValueKey('findings'),
+                    controller: findings,
+                    minLines: 2,
+                    maxLines: 5,
+                    decoration: const InputDecoration(
+                      labelText: 'Findings and limitations',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    key: const ValueKey('save'),
+                    onPressed: saving ? null : save,
+                    child: const Text('Save to notebook'),
+                  ),
+                ],
               ],
+              WorkControls(
+                prefs: widget.store,
+                id: lab.name,
+                title: lab.title,
+                checkpoint: () async {
+                  if (!await widget.store.setString(
+                    lab.name,
+                    jsonEncode({
+                      'input': input.text,
+                      'hypothesis': hypothesis.text,
+                      'findings': findings.text,
+                      'ran': result != null,
+                    }),
+                  )) {
+                    throw StateError('save');
+                  }
+                },
+                clear: () async {
+                  if (!await widget.store.remove(lab.name)) {
+                    throw StateError('delete');
+                  }
+                  input.text = lab.starter;
+                  hypothesis.clear();
+                  findings.clear();
+                  result = null;
+                },
+                refresh: () => setState(() {}),
+              ),
             ],
-          ],
+          ),
         ),
       ),
     );

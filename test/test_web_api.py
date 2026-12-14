@@ -37,7 +37,7 @@ class WebApi(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(headers["Access-Control-Allow-Origin"], "*")
         self.assertIn("charset=utf-8", headers["Content-Type"])
-        self.assertEqual(body["sections"]["marketing"], 11)
+        self.assertEqual(body["sections"]["marketing"], 15)
         self.assertEqual(body["sections"]["resources"], 43)
         self.assertIn("GET /v1/{section}/{id}", body["api"]["endpoints"])
 

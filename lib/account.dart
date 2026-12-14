@@ -370,53 +370,56 @@ class AccountPageState extends State<AccountPage> {
         leading: const BackButton(key: ValueKey('back')),
         title: const Text('Account'),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.purpose case final purpose?)
-              Text(purpose, style: theme.titleMedium)
-            else
-              const Text(
-                'Lessons, labs and practice need no sign-in, and your work '
-                'stays on this phone. An email is needed only to connect a '
-                'coding agent or to enter a competition.',
-              ),
-            const SizedBox(height: 20),
-            if (key == null)
-              ...emailSection(theme)
-            else ...[
-              Text('Signed in as $linkedEmail', style: theme.titleMedium),
-              const SizedBox(height: 20),
-              ...agentSection(theme),
-              const SizedBox(height: 28),
-              OutlinedButton(
-                key: const ValueKey('pick-sign-out'),
-                onPressed: busy ? null : signOut,
-                child: const Text('Sign out'),
-              ),
-              TextButton(
-                key: const ValueKey('pick-delete-account'),
-                onPressed: busy ? null : deleteAccount,
-                child: const Text('Delete my account'),
-              ),
-            ],
-            if (busy)
-              const Padding(
-                padding: EdgeInsets.only(top: 16),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            if (message.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  message,
-                  key: const ValueKey('account-message'),
-                  style: theme.bodyLarge,
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.purpose case final purpose?)
+                Text(purpose, style: theme.titleMedium)
+              else
+                const Text(
+                  'Lessons, labs and practice need no sign-in, and your work '
+                  'stays on this phone. An email is needed only to connect a '
+                  'coding agent or to enter a competition.',
                 ),
-              ),
-          ],
+              const SizedBox(height: 20),
+              if (key == null)
+                ...emailSection(theme)
+              else ...[
+                Text('Signed in as $linkedEmail', style: theme.titleMedium),
+                const SizedBox(height: 20),
+                ...agentSection(theme),
+                const SizedBox(height: 28),
+                OutlinedButton(
+                  key: const ValueKey('pick-sign-out'),
+                  onPressed: busy ? null : signOut,
+                  child: const Text('Sign out'),
+                ),
+                TextButton(
+                  key: const ValueKey('pick-delete-account'),
+                  onPressed: busy ? null : deleteAccount,
+                  child: const Text('Delete my account'),
+                ),
+              ],
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.only(top: 16),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              if (message.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Text(
+                    message,
+                    key: const ValueKey('account-message'),
+                    style: theme.bodyLarge,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -430,14 +433,14 @@ class AccountPageState extends State<AccountPage> {
       'On your computer, run "weybig login". It shows a code like KX7-4PQ. '
       'Type it here.',
     ),
-    const SizedBox(height: 12),
+    const SizedBox(height: 16),
     TextField(
       key: const ValueKey('agent-code'),
       controller: agentCode,
       textCapitalization: TextCapitalization.characters,
       decoration: const InputDecoration(labelText: 'Code from your agent'),
     ),
-    const SizedBox(height: 8),
+    const SizedBox(height: 12),
     FilledButton(
       key: const ValueKey('pick-connect'),
       onPressed: busy ? null : connect,
@@ -501,7 +504,7 @@ class AccountPageState extends State<AccountPage> {
         'We email you a 6-digit code. Use the email you registered with on '
         'weybig.com.',
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 16),
       TextField(
         key: const ValueKey('email'),
         controller: email,

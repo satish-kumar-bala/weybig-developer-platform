@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 # Deployed (AWS Lambda): catalog.json is packaged next to this file. In the project: assets/.
 CATALOG = HERE / "catalog.json" if (HERE / "catalog.json").exists() else HERE.parent / "assets" / "catalog.json"
 SECTIONS = {
+    "learn":"lessons", "labs":"lessons","challenges":"events",
     "basics": "lessons",
     "hackathons": "events",
     "marketing": "marketing",
@@ -40,6 +41,20 @@ def _tools(data):
 def _items(data, section):
     if section not in SECTIONS:
         raise ValueError(f"Unknown section {section!r}. Use one of: {', '.join(SECTIONS)}")
+    if section in ("learn","labs","challenges"):
+        technical = _items(data, "hackathons" if section == "challenges" else "basics")
+        rows = []
+        for group, entries in (("technical",technical), ("marketing",data["marketing"])):
+            for entry in entries:
+                row = dict(entry, group=group, id=entry.get("topic",entry["id"]))
+                if section == "learn" and group == "marketing":
+                    row["title"] = entry.get("lessonTitle", entry["title"])
+                if section == "labs":
+                    row["title"] = row["labGuide"]["title"]
+                if section == "challenges" and group == "marketing":
+                    row.update(brief=row["task"], judging=row["guide"]["review"])
+                rows.append(row)
+        return rows
     if section == "resources":
         return list(_tools(data).values())
     items = data.get(SECTIONS[section], [])
@@ -62,16 +77,16 @@ def overview(data=None):
             for t in _tools(data).values() if "lab" in t
         ],
         "notes": [
-            "Basics (Help, Learn the basics) and marketing lessons are short lessons with a check question.",
-            "Hackathons lists practice challenges; the real events are under competitions (entering needs the account email: `enter`).",
-            "Labs run inside the app. Open them with the app control tools (action open, id = lab).",
+            "Learn, Labs and Challenges each group the same topics under Technical and Marketing.",
+            "Hackathons has projects and draft space. Enter real events under competitions (entering needs the account email: `enter`).",
+            "Choose labs, then group-technical or group-marketing, then a topic. The three extra experiments use open.",
         ],
     }
 
 
 def list_items(section, data=None):
     data = data or load()
-    keys = ("id", "name", "title", "status", "detail", "url", "lab")
+    keys = ("id", "name", "group", "title", "status", "detail", "url", "lab")
     return [{k: i[k] for k in keys if k in i} for i in _items(data, section)]
 
 

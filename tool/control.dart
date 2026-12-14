@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:weybig_developer/workshop.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -33,6 +34,10 @@ class ScreenControls {
         'screen': 'confirm-delete',
         'actions': ['confirm', 'cancel'],
       };
+    }
+    final labPage = find.byType(Workshop);
+    if (labPage.evaluate().isNotEmpty) {
+      return driver.state<WorkshopState>(labPage).snapshot();
     }
     final account = find.byType(AccountPage);
     if (account.evaluate().isNotEmpty) {
@@ -85,7 +90,25 @@ class ScreenControls {
       case 'state':
         break;
       case 'choose':
-        await tap(field('pick-${args['id']}'));
+        final id = args['id'];
+        if (const {'basics', 'hackathons', 'marketing'}.contains(id)) {
+          await tap(
+            field(id == 'hackathons' ? 'pick-challenges' : 'pick-basics'),
+          );
+          await tap(
+            field(
+              id == 'marketing'
+                  ? 'pick-group-marketing'
+                  : 'pick-group-technical',
+            ),
+          );
+        } else if (id == 'learn' && field('pick-learn').evaluate().isEmpty) {
+          await tap(field('pick-basics'));
+        } else if (id == 'automation' && state()['screen'] == 'hackathons') {
+          await tap(field('pick-practice'));
+        } else {
+          await tap(field('pick-$id'));
+        }
       case 'open':
         if (!Lab.values.any((l) => l.name == args['id'])) {
           throw const FormatException('Unknown exercise');

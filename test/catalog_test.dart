@@ -4,12 +4,74 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weybig_developer/catalog.dart';
 import 'package:weybig_developer/main.dart';
 
+import 'package:weybig_developer/workshop.dart';
+
 void main() {
+  test('All topic labs run the sample and reject missing fields', () {
+    final data =
+        jsonDecode(File('assets/catalog.json').readAsStringSync()) as Entry;
+    final all = [...data['events'], ...data['marketing']];
+    expect(all, hasLength(30));
+    for (final e in all) {
+      final g = e['labGuide'];
+      final id = e['id'];
+      final result = evaluateLab(id, g, g['example'].join('\n'));
+      expect(
+        result,
+        contains(switch (id) {
+          'robotics' => 'Destination reached',
+          'practice' => 'Both warm',
+          'aviation' => '95',
+          'space' => '-7',
+          'energy' => '4.00',
+          'agriculture' => '4.00',
+          'electronics' => 'Stale',
+          'blockchain' => '2.0',
+          'vision' => '85',
+          'science' => '20',
+          'ads' => '3.00%',
+          'analytics' => '235',
+          'referrals' => '15.00%',
+          'gtm' => '12.0%',
+          'pmf' => '60.0%',
+          'pricing' => '₹300.00',
+          'positioning' => 'Club Calendar',
+          'integration' => '200 • Room 4',
+          _ => 'Draft preview',
+        }),
+        reason: id,
+      );
+      expect(evaluateLab(id, g, ''), contains('one line'));
+      if (id == 'gtm') {
+        expect(
+          evaluateLab(id, g, 'Stand\n40\n8\n10'),
+          contains('2 more saves'),
+        );
+      }
+      if (id == 'pmf') {
+        expect(evaluateLab(id, g, '20\n12\n40\n28'), contains('B has higher'));
+      }
+      if (id == 'pricing') {
+        expect(evaluateLab(id, g, '150\n60\n6\n300'), contains('₹240.00'));
+      }
+      if (id == 'integration') {
+        expect(evaluateLab(id, g, 'E9\nroom'), contains('404'));
+        expect(evaluateLab(id, g, 'E1\nwrong'), contains('400'));
+      }
+      if (id == 'robotics') {
+        expect(evaluateLab(id, g, 'RD'), contains('Blocked'));
+      }
+      if (id == 'ads') {
+        expect(evaluateLab(id, g, '50\n100'), contains('nonzero'));
+      }
+    }
+  });
+
   test('Every academy has a valid check and an available free resource', () {
     final data =
         jsonDecode(File('assets/catalog.json').readAsStringSync()) as Entry;
     final catalog = AcademyCatalog(data);
-    expect(catalog.lessons.map((x) => x['id']).toSet(), hasLength(14));
+    expect(catalog.lessons.map((x) => x['id']).toSet(), hasLength(15));
     for (final lesson in catalog.lessons) {
       expect(
         lesson['answer'],
@@ -24,7 +86,7 @@ void main() {
       final data =
           jsonDecode(File('assets/catalog.json').readAsStringSync()) as Entry;
       final catalog = AcademyCatalog(data);
-      expect(catalog.marketing.map((x) => x['id']).toSet(), hasLength(11));
+      expect(catalog.marketing.map((x) => x['id']).toSet(), hasLength(15));
       for (final topic in catalog.marketing) {
         for (final field in [
           'name',

@@ -49,12 +49,12 @@ void main() {
         }
 
         try {
-          // The app opens on Hackathons; the basics open from Help.
-          expect((await action(['state']))['screen'], 'hackathons');
+          // Learn is the default. Help retains its shortcut.
+          expect((await action(['state']))['screen'], 'basics');
           expect((await command(['save'])).exitCode, isNot(0));
           await action(['choose', 'help']);
           final basics = await action(['choose', 'learn']);
-          expect(basics['items'], hasLength(14));
+          expect(basics['items'], hasLength(15));
           expect(basics['exercises'], hasLength(3));
           await action(['choose', 'agents']);
           expect((await action(['choose', 'answer-1']))['completed'], false);
@@ -71,7 +71,7 @@ void main() {
           expect((await action(['choose', 'help-labs']))['open'], ['labs']);
           expect((await action(['choose', 'help-labs']))['open'], isEmpty);
           final hackathons = await action(['choose', 'hackathons']);
-          expect(hackathons['items'], hasLength(14));
+          expect(hackathons['items'], hasLength(15));
           expect(hackathons.containsKey('competition'), isFalse);
           await action(['choose', 'practice']);
           await action(['choose', 'weybig-alerts']);
@@ -97,7 +97,27 @@ void main() {
           await action(['back']);
           // Marketing: the live competition, a topic, its resources and lab.
           final marketing = await action(['choose', 'marketing']);
-          expect(marketing['items'], hasLength(11));
+          expect(marketing['items'], hasLength(15));
+          final labs = await action(['choose', 'labs']);
+          expect(labs['group'], 'marketing');
+          expect(labs['items'], hasLength(15));
+          expect((await action(['choose', 'content']))['screen'], 'lab');
+          await action(['back']);
+          final challenges = await action(['choose', 'challenges']);
+          expect(challenges['group'], 'marketing');
+          await action(['choose', 'social']);
+          await action(['set', 'evidence', 'Monday campus post']);
+          await action(['choose', 'draft']);
+          await action(['back']);
+          expect(
+            (await action(['choose', 'social']))['savedDraft'],
+            'Monday campus post',
+          );
+          await action(['back']);
+          expect(
+            (await action(['choose', 'group-technical']))['items'],
+            hasLength(15),
+          );
           // Competitions: choose one first, then its own page.
           final competitions = await action(['choose', 'competitions']);
           expect((competitions['competitions'] as List).map((c) => c['id']), [
@@ -135,7 +155,23 @@ void main() {
           expect((await action(['choose', 'answer-1']))['completed'], false);
           final topic = await action(['choose', 'answer-0']);
           expect(topic['completed'], true);
+          await action(['choose', 'lab']);
+          await action(['choose', 'sample']);
+          expect(
+            (await action(['choose', 'calculate']))['output'],
+            contains('3.00%'),
+          );
+          if (Platform.environment['WEYBIG_CAPTURE_DIR']
+              case final String dir) {
+            expect((await command(['screenshot', '$dir/lab.png'])).exitCode, 0);
+          }
+          await action(['choose', 'keep']);
+          await action(['back']);
+          await action(['choose', 'lab']);
+          expect((await action(['state']))['input'], contains('500'));
+          await action(['back']);
           expect(topic['task'], isNotEmpty);
+          expect(topic['guide']['steps'], hasLength(3));
           expect(
             (topic['tools'] as List).map((t) => t['id']),
             containsAll(['weybig-ads-lab', 'mkt-ad-library']),
@@ -266,7 +302,7 @@ void main() {
             replies[2]!['result']['content'][0]['text'],
           );
           expect(viaAgent['screen'], 'marketing');
-          expect(viaAgent['items'], hasLength(11));
+          expect(viaAgent['items'], hasLength(15));
           expect(
             jsonDecode(replies[3]!['result']['content'][0]['text'])['screen'],
             'marketing',

@@ -58,8 +58,8 @@ class AgentApi(unittest.TestCase):
 
     def test_catalog_tools_match_the_app_content(self):
         overview = json.loads(call("weybig_overview")["content"][0]["text"])
-        self.assertEqual(overview["sections"]["marketing"], 11)
-        self.assertEqual(overview["sections"]["basics"], 14)
+        self.assertEqual(overview["sections"]["marketing"], 15)
+        self.assertEqual(overview["sections"]["basics"], 15)
         self.assertEqual({lab["lab"] for lab in overview["labs"]}, {"retrieval", "automation", "ads"})
         self.assertEqual([c["id"] for c in overview["competitions"]], ["hackathon", "marketing-competition"])
         topic = json.loads(call("weybig_get", {"section": "marketing", "id": "ads"})["content"][0]["text"])
@@ -81,7 +81,7 @@ class AgentApi(unittest.TestCase):
     def test_cli_catalog_commands(self):
         listed = subprocess.run(CLI + ["list", "marketing"], capture_output=True, text=True, timeout=60)
         self.assertEqual(listed.returncode, 0, listed.stderr)
-        self.assertEqual(len(json.loads(listed.stdout)), 11)
+        self.assertEqual(len(json.loads(listed.stdout)), 15)
         wrong = subprocess.run(CLI + ["get", "marketing", "nope"], capture_output=True, text=True, timeout=60)
         self.assertNotEqual(wrong.returncode, 0)
 

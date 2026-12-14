@@ -112,3 +112,53 @@ Content, without the app:
 | Codex, Antigravity and the Chinese agents | Not tried: none is installed on this computer |
 | Web API online (all 97 items, errors, ₹ text, link check, OpenAPI on the live address) | Passed, 12 December 2026 |
 | Load limit | This AWS account runs at most 10 requests at once, shared with the event sign-ups and the Ekko gate. Heavy traffic would slow those too. Raising the account limit is a free request to AWS Support |
+
+## Guided practice, 13 December 2026
+
+| Screen | CLI | HTTP | MCP |
+|---|---|---|---|
+| Technical and marketing instructions | get basics agents, get hackathons robotics, get marketing social | GET /v1/{section}/{id} | weybig_get for the same section and ID |
+
+The guide object provides output, steps, finish and project examples. Learn opens first. Use choose basics for technical lessons. The Help shortcut remains available. Existing controls handle quizzes, labs and draft saves. This version applies to the packaged catalog and local API until deployed.
+
+| Lab controls | CLI | Control API | MCP |
+|---|---|---|---|
+| Open, fill, run, save | choose lab, choose sample, set input (one line per value), choose calculate, choose keep | POST /v1/action with choose and the matching id or set input | weybig_app_action with the same action and ID |
+
+Use choose expected to toggle the sample result and choose <tool-id> to open a listed free resource. The control API and weybig_app_action take action choose and the same id.
+
+All 30 topics include labGuide. Labs use local sample inputs and keep one local save per subject across the matching lesson and brief. Text previews are self-reviewed. No lab sends a competition entry.
+
+## Beginner lessons and project navigation
+
+| Screen | CLI | Control API | MCP |
+|---|---|---|---|
+| Learn the basics from a hackathon project | choose beginner, then back | POST /v1/action with {"action":"choose","id":"beginner"}, then {"action":"back"} | weybig_app_action with the same arguments |
+| Read a lesson and its example | get basics robotics or get marketing ads | GET /v1/basics/robotics or /v1/marketing/ads | weybig_get with section and id |
+| Read project requirements and lab instructions | get hackathons robotics | GET /v1/hackathons/robotics | weybig_get with section hackathons and id robotics |
+
+Read body, guide.example (workedExample in Marketing), question and choices in order. The screen state returns example and shows feedback after a choice. A lesson ends with a correct answer. Projects use guide.needs, guide.output and guide.steps. For a lab, read labGuide.task and explanation, choose sample, choose calculate, then choose expected to compare. Follow tryNext and use set input to change the sample before another run. The robotics board visualises the same coordinates as the text output.
+
+
+## Topics in Learn, Labs and Challenges
+
+| Screen | CLI | HTTP | MCP |
+|---|---|---|---|
+| All 30 topics by stage | list learn, list labs, list challenges | GET /v1/learn, /v1/labs, /v1/challenges | weybig_list with the stage as section |
+| Topic content | get labs content, get challenges social | GET /v1/labs/content, /v1/challenges/social | weybig_get with section and topic id |
+| Select a tab or group | choose labs, choose group-marketing, choose content | POST /v1/action with action choose and each id in order | weybig_app_action with action choose and the same id |
+| Local campaign drafts | choose challenges, choose group-marketing, choose social, set evidence "Draft text", choose draft | POST /v1/action with choose, set and choose in sequence | weybig_app_action with the same controls |
+
+The first three tabs share the selected group. Use group-technical or group-marketing. Choose a topic by id. Labs opens its exercise directly. Challenges opens the project with a draft editor. Use choose beginner for the matching lesson. Pause, resume, delete, confirm and cancel use the same controls as technical projects. Marketing drafts are local to this phone. The account API continues to use basics, marketing and hackathons for existing synced work.
+
+Legacy shortcuts basics, marketing and hackathons select a tab and group via the same controls. The legacy Automation project id practice is still accepted. Use automation in the new collections. Help retains the learn shortcut to its technical lessons page. The new collections are local until deployed.
+
+
+## New topics on 13 December
+
+| Screen | CLI | HTTP | MCP |
+|---|---|---|---|
+| Learn, Labs and Challenges for gtm, pmf, positioning, pricing and integration | get learn gtm, get labs pmf, get challenges integration | GET /v1/{stage}/{id} | weybig_get with section and id |
+| Run a sample in the app | choose labs, choose group-marketing, choose gtm, choose sample, choose calculate | POST /v1/action with choose and each id in order | weybig_app_action using the same id sequence |
+
+Use group-technical for integration. Change inputs with set input and run again. The catalog has 15 technical topics and 15 marketing topics per stage. No chat or reaction endpoints exist.

@@ -1,5 +1,6 @@
 import 'design.dart';
 import 'dart:convert';
+import 'workshop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,13 +13,16 @@ typedef Entry = Map<String, dynamic>;
 const contactEmail = 'contact@weybig.com';
 
 /// Bottom-navigation sections, in order. Their IDs are part of the control API.
-/// The tabs. The basic AI lessons and labs open from Help (Learn the basics).
-const sections = ['hackathons', 'marketing', 'competitions', 'help'];
+/// The active topic group is shared across Learn, Labs and Challenges.
+const sections = ['learn', 'labs', 'challenges', 'competitions', 'help'];
 const sectionNames = {
-  'basics': 'Learn the basics',
+  'basics': 'Learn',
+  'technicalLabs': 'Labs',
+  'marketingLabs': 'Labs',
+  'campaigns': 'Challenges',
   'competitions': 'Competitions',
-  'hackathons': 'Hackathons',
-  'marketing': 'Marketing',
+  'hackathons': 'Challenges',
+  'marketing': 'Learn',
   'help': 'Help',
 };
 
@@ -56,9 +60,23 @@ class AcademyCatalog {
   Iterable<Entry> resources(Entry entry) =>
       (entry['tools'] as List).map((id) => tools[id]).whereType<Entry>();
   List<Entry> entries(String section) => switch (section) {
-    'basics' => lessons,
+    'basics' || 'technicalLabs' => lessons,
+    'marketingLabs' => marketing,
+    'campaigns' => [
+      for (final m in marketing)
+        {
+          ...m,
+          'topic': m['id'],
+          'brief': m['task'],
+          'organizer': 'Weybig',
+          'judging': m['guide']['review'],
+        },
+    ],
     'hackathons' => events,
-    'marketing' => marketing,
+    'marketing' => [
+      for (final m in marketing)
+        {...m, 'title': m['lessonTitle'] ?? m['title']},
+    ],
     _ => const [],
   };
   Entry? competition(String section) {
@@ -70,7 +88,12 @@ class AcademyCatalog {
 }
 
 Future<AcademyCatalog> loadCatalog() async => AcademyCatalog(
-  jsonDecode(await rootBundle.loadString('assets/catalog.json')) as Entry,
+  jsonDecode(
+        utf8.decode(
+          (await rootBundle.load('assets/catalog.json')).buffer.asUint8List(),
+        ),
+      )
+      as Entry,
 );
 
 class CatalogPage extends StatefulWidget {
@@ -80,6 +103,7 @@ class CatalogPage extends StatefulWidget {
     required this.prefs,
     required this.section,
     this.entry,
+    this.onGroup,
     this.root = false,
   });
   final AcademyCatalog catalog;
@@ -87,6 +111,7 @@ class CatalogPage extends StatefulWidget {
   final String section;
   final Entry? entry;
   final bool root;
+  final ValueChanged<bool>? onGroup;
   @override
   CatalogPageState createState() => CatalogPageState();
 }
@@ -102,6 +127,23 @@ class CatalogPageState extends State<CatalogPage> {
 
   /// Practice and marketing topics are short lessons with a check question.
   bool get quiz => widget.section == 'basics' || widget.section == 'marketing';
+  bool get isMarketing => const {
+    'marketing',
+    'marketingLabs',
+    'campaigns',
+  }.contains(widget.section);
+  bool get labs =>
+      widget.section == 'technicalLabs' || widget.section == 'marketingLabs';
+  String get stage => quiz
+      ? 'learn'
+      : labs
+      ? 'labs'
+      : const {'campaigns', 'hackathons'}.contains(widget.section)
+      ? 'challenges'
+      : widget.section;
+  String rowKey(Entry row) => labs
+      ? 'workshop.${row['id'] == 'automation' ? 'practice' : row['id']}'
+      : '${widget.section}.${row["id"]}';
   String get sectionName => sectionNames[widget.section] ?? widget.section;
   String get heading => entry?['name'] ?? sectionName;
   List<Entry> get entries => widget.catalog.entries(widget.section);
@@ -124,7 +166,10 @@ class CatalogPageState extends State<CatalogPage> {
     setState(() {
       final e = entry;
       if (e == null) return;
-      if (!quiz) evidence.text = widget.prefs.getString(key) ?? '';
+      if (!quiz) {
+        evidence.text = widget.prefs.getString(key) ?? '';
+        return;
+      }
       choice = widget.prefs.getBool(key) == true
           ? e['answer']
           : widget.prefs.getInt('choice.$key');
@@ -146,12 +191,16 @@ class CatalogPageState extends State<CatalogPage> {
 
   Entry snapshot() => {
     'screen': widget.section,
+    'stage': stage,
+    if (widget.onGroup != null) 'groups': ['technical', 'marketing'],
+    if (const {'learn', 'labs', 'challenges'}.contains(stage))
+      'group': isMarketing ? 'marketing' : 'technical',
     if (widget.root) 'sections': sections,
     if (widget.section == 'help') ...{
       'guide': widget.catalog.help,
       'open': openHelp.toList(),
     },
-    if (widget.section == 'basics' && entry == null)
+    if ((labs || (widget.section == 'basics' && !widget.root)) && entry == null)
       'exercises': [
         for (final lab in Lab.values)
           {
@@ -183,6 +232,8 @@ class CatalogPageState extends State<CatalogPage> {
           {
             'id': e['id'],
             'name': e['name'],
+            'title': labs ? e['labGuide']['title'] : e['title'],
+            if (!quiz) 'saved': widget.prefs.containsKey(rowKey(e)),
             if (quiz)
               'completed':
                   widget.prefs.getBool('${widget.section}.${e['id']}') ?? false,
@@ -198,8 +249,12 @@ class CatalogPageState extends State<CatalogPage> {
     if (entry case final e? when widget.section != 'competitions') ...{
       'id': e['id'],
       'tools': widget.catalog.resources(e).toList(),
+      'guide': e['guide'],
+      'labGuide': e['labGuide'],
       if (quiz) ...{
         'lesson': e['body'],
+        'example': e['workedExample'] ?? e['guide']['example'],
+        if (choice != null) 'feedback': e['why'],
         'question': e['question'],
         'choices': e['choices'],
         'selection': choice,
@@ -207,6 +262,7 @@ class CatalogPageState extends State<CatalogPage> {
         if (e['task'] != null) 'task': e['task'],
         if (e['outcome'] != null) 'deliverable': e['outcome'],
       } else ...{
+        'beginnerLesson': e['topic'],
         'organizer': e['organizer'],
         'brief': e['brief'],
         'deliverable': e['outcome'],
@@ -309,15 +365,33 @@ class CatalogPageState extends State<CatalogPage> {
     }
   }
 
-  Future<void> openEntry(Entry row) async {
+  Future<void> openEntry(Entry row, {String? section}) async {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
         builder: (_) => CatalogPage(
           catalog: widget.catalog,
           prefs: widget.prefs,
-          section: widget.section,
+          section: section ?? widget.section,
           entry: row,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  Future<void> openWorkshop(Entry item) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => Workshop(
+          item: item,
+          prefs: widget.prefs,
+          fromList: labs,
+          tools: widget.catalog
+              .resources(item)
+              .where((t) => t['url'] != null)
+              .toList(),
         ),
       ),
     );
@@ -334,27 +408,33 @@ class CatalogPageState extends State<CatalogPage> {
     if (mounted) setState(() {});
   }
 
-  Color get dark => switch (widget.section) {
-    'basics' => ink,
-    'marketing' => berry,
-    _ => purple,
-  };
+  Color get dark => isMarketing
+      ? berry
+      : labs
+      ? const Color(0xff135979)
+      : switch (widget.section) {
+          'basics' => ink,
+          'marketing' => berry,
+          _ => purple,
+        };
 
-  IconData get sectionIcon => switch (widget.section) {
-    'basics' => Icons.school_outlined,
-    'hackathons' => Icons.lightbulb_outline,
-    'competitions' => Icons.emoji_events_outlined,
-    'marketing' => Icons.campaign_outlined,
-    _ => Icons.help_outline,
-  };
+  IconData get sectionIcon => labs
+      ? Icons.science_outlined
+      : switch (widget.section) {
+          'basics' => Icons.school_outlined,
+          'hackathons' || 'campaigns' => Icons.lightbulb_outline,
+          'competitions' => Icons.emoji_events_outlined,
+          'marketing' => Icons.campaign_outlined,
+          _ => Icons.help_outline,
+        };
 
-  String get sectionCaption => switch (widget.section) {
-    'basics' =>
-      'Short AI lessons, hands-on labs and free resources for beginners.',
-    'hackathons' =>
-      'Free practice: 14 hackathon challenge briefs. The real hackathon is under Competitions.',
-    'marketing' =>
-      'Free practice: 11 marketing lessons with tasks. The real competition is under Competitions.',
+  String get sectionCaption => switch (stage) {
+    'learn' =>
+      'Start with an example and answer one question. No experience needed.',
+    'labs' =>
+      'Pick a topic, run a sample and change one thing to see what happens.',
+    'challenges' =>
+      'Build a project and save your draft. Enter live events in Competitions.',
     'competitions' => 'Choose a competition to see the details and enter.',
     _ => 'Answers about labs, free resources, problems and contact.',
   };
@@ -390,22 +470,25 @@ class CatalogPageState extends State<CatalogPage> {
             ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (widget.section == 'help')
-              ...helpPage()
-            else if (widget.section == 'competitions')
-              ...(e == null
-                  ? competitionsPage(theme)
-                  : competitionPage(e, theme))
-            else if (e == null)
-              ...listPage(theme)
-            else
-              ...detailPage(e, theme),
-          ],
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.section == 'help')
+                ...helpPage()
+              else if (widget.section == 'competitions')
+                ...(e == null
+                    ? competitionsPage(theme)
+                    : competitionPage(e, theme))
+              else if (e == null)
+                ...listPage(theme)
+              else
+                ...detailPage(e, theme),
+            ],
+          ),
         ),
       ),
     );
@@ -435,7 +518,7 @@ class CatalogPageState extends State<CatalogPage> {
         key: const ValueKey('pick-learn'),
         leading: const Icon(Icons.school_outlined),
         title: const Text('Learn the basics'),
-        subtitle: const Text('14 short AI lessons and 3 hands-on labs'),
+        subtitle: const Text('15 lessons with labs and 3 extra experiments'),
         trailing: const Icon(Icons.chevron_right),
         onTap: openBasics,
       ),
@@ -671,13 +754,40 @@ class CatalogPageState extends State<CatalogPage> {
   List<Widget> listPage(TextTheme theme) {
     return [
       PageBanner(sectionName, sectionCaption, sectionIcon, dark: dark),
-      const SizedBox(height: 18),
-      Text(switch (widget.section) {
-        'basics' => 'AI lessons',
-        'marketing' => 'Free practice: marketing lessons',
-        'hackathons' => 'Free practice challenges',
-        _ => 'Practice challenges',
-      }, style: theme.titleLarge),
+      const SizedBox(height: 14),
+      if (widget.onGroup != null) ...[
+        Row(
+          children: [
+            for (final group in [false, true])
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: ChoiceChip(
+                    key: ValueKey(
+                      group ? 'pick-group-marketing' : 'pick-group-technical',
+                    ),
+                    selected: isMarketing == group,
+                    showCheckmark: false,
+                    selectedColor: ink,
+                    labelStyle: TextStyle(
+                      color: isMarketing == group ? Colors.white : ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    label: Center(
+                      child: Text(group ? 'Marketing' : 'Technical'),
+                    ),
+                    onSelected: (_) => widget.onGroup!(group),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+      ],
+      Text(
+        '${isMarketing ? "Marketing" : "Technical"} topics · ${entries.length}',
+        style: theme.titleMedium,
+      ),
       for (final (index, row) in entries.indexed)
         Card(
           color: Colors.white,
@@ -696,10 +806,9 @@ class CatalogPageState extends State<CatalogPage> {
               row['name'],
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text(quiz ? row['title'] : '${row["title"]} · Practice'),
+            subtitle: Text(labs ? row['labGuide']['title'] : row['title']),
             trailing: Icon(
-              widget.prefs.getBool('paused.${widget.section}.${row["id"]}') ==
-                      true
+              widget.prefs.getBool('paused.${rowKey(row)}') == true
                   ? Icons.pause_circle_outline
                   : quiz &&
                         widget.prefs.getBool(
@@ -707,16 +816,18 @@ class CatalogPageState extends State<CatalogPage> {
                             ) ==
                             true
                   ? Icons.check_circle
+                  : !quiz && widget.prefs.containsKey(rowKey(row))
+                  ? Icons.bookmark
                   : Icons.chevron_right,
             ),
-            onTap: () => openEntry(row),
+            onTap: () => labs ? openWorkshop(row) : openEntry(row),
           ),
         ),
-      if (widget.section == 'basics') ...[
+      if (labs || (widget.section == 'basics' && !widget.root)) ...[
         const SizedBox(height: 18),
         Text('Hands-on labs', style: theme.titleLarge),
         const Text(
-          'A lab is a small experiment inside this app. You change one setting, '
+          'Each lesson has a lab. In these three extra experiments, change a setting, '
           'say what you expect, run it, and the app checks your answer. '
           'No internet, account or install needed.',
           key: ValueKey('labs-explainer'),
@@ -745,46 +856,47 @@ class CatalogPageState extends State<CatalogPage> {
       _ => null,
     };
     final tools = widget.catalog.resources(e).toList();
+
+    final intro = quiz
+        ? null
+        : (isMarketing
+                  ? widget.catalog.entries('marketing')
+                  : widget.catalog.lessons)
+              .where((v) => v['id'] == e['topic'])
+              .firstOrNull;
+    Widget headingText(String label) => Padding(
+      padding: const EdgeInsets.only(top: 18, bottom: 8),
+      child: Text(
+        label,
+        style: theme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+      ),
+    );
+    Widget example(String text) => Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xffe6f3d7),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(text, style: theme.bodyLarge),
+    );
     return [
       PageBanner(
-        heading,
-        quiz ? e['title'] : e['title'] + ' · Practice',
+        e['title'],
+        '${e["name"]}  •  ${quiz ? "One question" : "Project draft"}',
         subjectIcons[e['topic'] ?? e['id']] ?? sectionIcon,
         dark: dark,
-      ),
-      const SizedBox(height: 12),
-      WorkControls(
-        prefs: widget.prefs,
-        id: key,
-        title: heading,
-        refresh: () => setState(() => message = ''),
-        checkpoint: () async {
-          if (quiz) {
-            if (choice != null &&
-                !await widget.prefs.setInt('choice.$key', choice!)) {
-              throw StateError('save');
-            }
-          } else if (!await widget.prefs.setString(key, evidence.text)) {
-            throw StateError('save');
-          }
-        },
-        clear: () async {
-          if (!await widget.prefs.remove(key) ||
-              !await widget.prefs.remove('choice.$key')) {
-            throw StateError('delete');
-          }
-          choice = null;
-          evidence.clear();
-        },
       ),
       if (widget.prefs.getBool('paused.$key') == true)
         const Text('Paused on this device. Resume to continue.')
       else ...[
-        const SizedBox(height: 12),
         if (quiz) ...[
-          Text(e['body']),
-          const SizedBox(height: 18),
-          Text(e['question'], style: theme.titleMedium),
+          headingText('The idea'),
+          Text(e['body'], style: theme.bodyLarge),
+          headingText('An example'),
+          example(e['workedExample'] ?? e['guide']['example']),
+          headingText('Your turn • Tap one answer'),
+          Text(e['question'], style: theme.bodyLarge),
+          const SizedBox(height: 10),
           for (var i = 0; i < e['choices'].length; i++)
             OutlinedButton(
               key: ValueKey('pick-answer-$i'),
@@ -803,37 +915,115 @@ class CatalogPageState extends State<CatalogPage> {
                     },
               child: Text(e['choices'][i]),
             ),
-          if (choice != null) Text(e['why']),
-          if (e['task'] != null) ...[
-            const SizedBox(height: 16),
-            Text('Practice task', style: theme.titleMedium),
-            Text(e['task']),
-            const SizedBox(height: 8),
-            Text('What to make', style: theme.titleMedium),
-            Text(e['outcome']),
+
+          if (choice != null) ...[
+            headingText(
+              choice == e['answer']
+                  ? 'Correct • Lesson complete'
+                  : 'Try another answer',
+            ),
+            Text(e['why']),
           ],
-        ] else ...[
-          Text('Organized by ${e["organizer"]}', style: theme.titleMedium),
-          Text(e['brief']),
-          const SizedBox(height: 12),
-          Text('Deliverable', style: theme.titleMedium),
-          Text(e['outcome']),
-          const SizedBox(height: 10),
-          Text('Judging focus', style: theme.titleMedium),
+          if (message.isNotEmpty) Text(message, semanticsLabel: message),
+          if (quiz) ...[
+            const Divider(height: 32),
+            Text('Optional lab', style: theme.titleLarge),
+            const Text(
+              'One correct answer finishes the lesson. Try the lab if you want more practice.',
+            ),
+          ],
+        ],
+        if (!quiz) ...[
+          headingText(
+            isMarketing ? 'Your marketing project' : 'Your challenge',
+          ),
+          Text(e['brief'], style: theme.bodyLarge),
+          if (!quiz) ...[
+            headingText('What you need'),
+            Text(e['guide']['needs']),
+            if (intro != null)
+              OutlinedButton.icon(
+                key: const ValueKey('pick-beginner'),
+                icon: const Icon(Icons.school_outlined),
+                label: Text('New to ${e["name"]}? Learn the basics'),
+                onPressed: () => openEntry(
+                  intro,
+                  section: isMarketing ? 'marketing' : 'basics',
+                ),
+              ),
+          ],
+          headingText('What to produce'),
+          example(e['guide']['output']),
+          headingText('Project steps'),
+          for (final (index, step) in (e['guide']['steps'] as List).indexed)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: dark,
+                    child: Text(
+                      '${index + 1}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(step, style: const TextStyle(height: 1.45)),
+                  ),
+                ],
+              ),
+            ),
+          if (e['guide']['example'] != null) ...[
+            const SizedBox(height: 10),
+            Text('Example excerpt', style: theme.titleMedium),
+            Text(e['guide']['example']),
+          ],
+
+          headingText('Phone lab'),
+          Text(
+            e['id'] == 'robotics'
+                ? 'Use this lab for the two routes in your project.'
+                : 'Try this related exercise with sample data. Return here for the full project.',
+          ),
+        ],
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const ValueKey('pick-lab'),
+          icon: const Icon(Icons.science_outlined),
+          label: Text('Open lab · ${e["labGuide"]["title"]}'),
+          onPressed: () => openWorkshop(e),
+        ),
+        if (!quiz) ...[
+          headingText('How to finish'),
+          Text(
+            isMarketing
+                ? 'Keep your work in your chosen tool. Save a summary or link below on this device.'
+                : e['guide']['finish'],
+          ),
+        ],
+        if (!quiz) ...[
+          headingText(
+            isMarketing ? 'Check your project' : 'What judges look for',
+          ),
           Text(e['judging']),
           const SizedBox(height: 12),
-          const Text(
-            'This is a practice brief. Your draft stays on this phone and is not sent to judges.',
-          ),
-          const SizedBox(height: 8),
+          const Text('Saving a draft does not send it to judges.'),
+          const SizedBox(height: 16),
           TextField(
             key: const ValueKey('evidence'),
             controller: evidence,
             maxLines: 3,
             decoration: const InputDecoration(
-              labelText: 'Evidence and limitations',
+              labelText: 'Your results and what you learned',
             ),
           ),
+          const SizedBox(height: 12),
           FilledButton(
             key: const ValueKey('pick-draft'),
             onPressed: writing
@@ -851,7 +1041,7 @@ class CatalogPageState extends State<CatalogPage> {
             child: const Text('Save practice draft'),
           ),
         ],
-        if (message.isNotEmpty) Text(message, semanticsLabel: message),
+        if (!quiz && message.isNotEmpty) Text(message, semanticsLabel: message),
         const SizedBox(height: 20),
         if (linkedLab != null)
           ListTile(
@@ -905,6 +1095,31 @@ class CatalogPageState extends State<CatalogPage> {
             ),
           ),
       ],
+      const SizedBox(height: 16),
+      WorkControls(
+        prefs: widget.prefs,
+        id: key,
+        title: heading,
+        refresh: () => setState(() => message = ''),
+        checkpoint: () async {
+          if (quiz) {
+            if (choice != null &&
+                !await widget.prefs.setInt('choice.$key', choice!)) {
+              throw StateError('save');
+            }
+          } else if (!await widget.prefs.setString(key, evidence.text)) {
+            throw StateError('save');
+          }
+        },
+        clear: () async {
+          if (!await widget.prefs.remove(key) ||
+              !await widget.prefs.remove('choice.$key')) {
+            throw StateError('delete');
+          }
+          choice = null;
+          evidence.clear();
+        },
+      ),
     ];
   }
 }
