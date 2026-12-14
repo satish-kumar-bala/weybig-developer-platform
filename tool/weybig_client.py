@@ -158,3 +158,13 @@ def entries():
 # withdrawing, leaving a team or declining is done in the app by the participant).
 def registrations():
     return call("GET", "/me/registrations", signed_in=True)
+
+
+# One competition for the signed-in person (stage, rounds, finalist, results, certificate) and the public results.
+# Read-only: taking a round, submitting and appealing are done by the participant in the app.
+def competition(competition_id):
+    return call("GET", f"/me/competitions/{competition_id}", signed_in=True)
+
+
+def results(competition_id):
+    return call("GET", f"/results/{competition_id}")

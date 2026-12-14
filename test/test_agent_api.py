@@ -51,7 +51,7 @@ class AgentApi(unittest.TestCase):
                                  "weybig_app_state", "weybig_app_action", "weybig_app_screenshot",
                                  "weybig_login", "weybig_login_finish", "weybig_me", "weybig_agents",
                                  "weybig_disconnect", "weybig_logout", "weybig_cost", "weybig_work",
-                                 "weybig_work_change", "weybig_enter", "weybig_entries", "weybig_registrations"})
+                                 "weybig_work_change", "weybig_enter", "weybig_entries", "weybig_registrations", "weybig_competition", "weybig_results"})
         self.assertEqual(replies[3]["error"]["code"], -32601)
         self.assertEqual(replies[4]["result"], {})
         self.assertNotIn(None, replies)  # notification got no reply

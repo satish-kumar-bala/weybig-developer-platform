@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'main.dart';
 import 'account.dart';
+import 'competition_round.dart';
 
 typedef Entry = Map<String, dynamic>;
 
@@ -121,6 +122,10 @@ class CatalogPageState extends State<CatalogPage> {
   int? choice;
   String message = '';
   bool writing = false;
+
+  /// This competition as Weybig sees it now for this person: stage, rounds,
+  /// finalist or not, results, appeal, certificate (14-Dec-2026).
+  Map<String, dynamic>? live;
   final openHelp = <String>{};
   Entry? get entry => widget.entry;
   String get key => '${widget.section}.${entry?['id']}';
@@ -158,7 +163,305 @@ class CatalogPageState extends State<CatalogPage> {
       choice = entry!['answer'];
     }
     workChanged.addListener(reloadWork);
-    if (widget.section == 'competitions') loadRegistrations();
+    if (widget.section == 'competitions') {
+      loadRegistrations().then((_) => loadLive());
+    }
+  }
+
+  Future<void> loadLive() async {
+    final e = entry, key = accountKey;
+    if (e == null || key == null || registration(e['id']) == null) return;
+    try {
+      final r = await callApi('GET', '/me/competitions/${e['id']}', key: key);
+      if (mounted) setState(() => live = r);
+    } catch (_) {
+      /* Offline or not registered any more: the registration card says so. */
+    }
+  }
+
+  Future<void> openRound(Entry c, Map r) async {
+    final key = accountKey!;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => r['kind'] == 'quiz'
+            ? TimedRoundPage(
+                competition: c['id'],
+                round: r['id'],
+                accountKey: key,
+              )
+            : SubmissionPage(
+                competition: c['id'],
+                round: Map<String, dynamic>.from(r),
+                accountKey: key,
+              ),
+      ),
+    );
+    await loadLive();
+  }
+
+  Future<void> sendAppeal(Entry c) async {
+    final text = TextEditingController();
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: const Text('Appeal (one per team)'),
+        content: TextField(
+          key: const ValueKey('appeal'),
+          controller: text,
+          minLines: 3,
+          maxLines: 6,
+          maxLength: 2000,
+          decoration: const InputDecoration(
+            hintText: 'What should we look at again, and why?',
+          ),
+        ),
+        actions: [
+          TextButton(
+            key: const ValueKey('pick-cancel'),
+            onPressed: () => Navigator.pop(d, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey('pick-confirm'),
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('Send'),
+          ),
+        ],
+      ),
+    );
+    final words = text.text;
+    text.dispose();
+    if (send != true || !mounted) return;
+    try {
+      await callApi(
+        'POST',
+        '/me/competitions/${c['id']}/appeal',
+        body: {'text': words},
+        key: accountKey,
+      );
+      setState(() => message = 'Your appeal is sent. The answer appears here.');
+      await loadLive();
+    } on ApiFailure catch (e) {
+      setState(() => message = e.message);
+    }
+  }
+
+  static const stageNames = {
+    'coming_soon': 'Coming soon',
+    'registration_open': 'Registration open',
+    'round1': 'Round 1',
+    'final': 'Final',
+    'judging': 'Judging',
+    'results': 'Results',
+    'closed': 'Finished',
+  };
+
+  String when(String iso) {
+    if (iso.isEmpty) return 'not set yet';
+    final t = DateTime.tryParse(iso)?.toLocal();
+    if (t == null) return iso;
+    const m = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${t.day} ${m[t.month - 1]} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  }
+
+  /// Rounds, finalist status, results, appeal and certificate.
+  List<Widget> takingPart(Entry c, TextTheme theme) {
+    final l = live;
+    if (l == null) return const [];
+    final rounds = List<Map>.from(l['rounds'] ?? const []);
+    final results = l['results'] as Map?;
+    final cert = l['certificate'] as Map?;
+    final appeal = l['appeal'] as Map?;
+    return [
+      const SizedBox(height: 18),
+      Text(
+        'Now: ${stageNames[l['stage']] ?? l['stage']}',
+        key: const ValueKey('stage'),
+        style: theme.titleMedium,
+      ),
+      if (l['finalist'] == true)
+        const Card(
+          color: lime,
+          elevation: 0,
+          child: ListTile(
+            leading: Icon(Icons.emoji_events),
+            title: Text('You are in the final'),
+          ),
+        )
+      else if (l['finalist'] == false)
+        const Padding(
+          padding: EdgeInsets.only(top: 6),
+          child: Text(
+            'Not selected for the final this time. Thank you for taking part.',
+          ),
+        ),
+      if ((l['rules'] as String? ?? '').isNotEmpty) ...[
+        const SizedBox(height: 8),
+        ExpansionTile(
+          key: const ValueKey('pick-rules'),
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Rules'),
+          children: [Text(l['rules'])],
+        ),
+      ],
+      for (final r in rounds)
+        Card(
+          elevation: 0,
+          margin: const EdgeInsets.only(top: 10),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(r['title'], style: theme.titleMedium),
+                Text(
+                  [
+                    r['kind'] == 'quiz'
+                        ? 'Timed: ${r['minutes']} minutes, ${r['questions']} questions'
+                        : 'Submit your work',
+                    if (r['who'] == 'finalists') 'finalists only',
+                    'opens ${when(r['opens'])}',
+                    'closes ${when(r['closes'])}',
+                  ].join(' · '),
+                ),
+                if ((r['instructions'] as String).isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(r['instructions']),
+                  ),
+                if (r['mine'] case final Map mine) ...[
+                  const SizedBox(height: 6),
+                  if (r['kind'] == 'quiz')
+                    Text(
+                      mine['score'] != null
+                          ? 'Your team scored ${mine['score']} of ${mine['max']}.'
+                          : mine['finished'] == true
+                          ? 'Your team has finished. The score appears after the round closes.'
+                          : 'Started by ${mine['started_by']}. Time ends ${when(mine['deadline'])}.',
+                    )
+                  else
+                    Text(
+                      'Sent ${when(mine['submitted'])} · receipt ${mine['receipt']}',
+                    ),
+                ],
+                if (r['can_take_part'] != true &&
+                    (r['why_not'] as String).isNotEmpty)
+                  Text(
+                    r['why_not'],
+                    style: TextStyle(color: Colors.grey.shade700),
+                  ),
+                if (r['state'] == 'open' &&
+                    r['can_take_part'] == true &&
+                    !(r['kind'] == 'quiz' && r['mine']?['finished'] == true))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: FilledButton(
+                      key: ValueKey('pick-round-${r['id']}'),
+                      onPressed: () => openRound(c, r),
+                      child: Text(
+                        r['kind'] == 'quiz'
+                            ? (r['mine'] == null
+                                  ? 'Start the round'
+                                  : 'Continue')
+                            : (r['mine'] == null
+                                  ? 'Submit'
+                                  : 'Change my submission'),
+                      ),
+                    ),
+                  )
+                else if (r['state'] == 'not_open')
+                  const Text('Not open yet.')
+                else if (r['state'] == 'closed')
+                  const Text('Closed.'),
+              ],
+            ),
+          ),
+        ),
+      if (results != null) ...[
+        const SizedBox(height: 18),
+        Text('Results', style: theme.titleMedium),
+        for (final p in List<Map>.from(results['places'] ?? const []))
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: CircleAvatar(child: Text('${p['place']}')),
+            title: Text(
+              p['team'] == '' ? (p['people'] as List).join(', ') : p['team'],
+            ),
+            subtitle: Text(
+              [
+                if ((p['people'] as List).isNotEmpty)
+                  (p['people'] as List).join(', '),
+                if ((p['prize'] as String).isNotEmpty) p['prize'],
+              ].join(' · '),
+            ),
+          ),
+        if ((results['note'] as String? ?? '').isNotEmpty)
+          Text(results['note']),
+        if (appeal != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Your appeal: ${appeal['text']}'
+              '${(appeal['answer'] as String).isNotEmpty ? '\nOur answer: ${appeal['answer']}' : '\nWe will answer here.'}',
+            ),
+          )
+        else if (l['withdrawn'] != true)
+          TextButton(
+            key: ValueKey('pick-appeal-${c['id']}'),
+            onPressed: () => sendAppeal(c),
+            child: const Text('Send an appeal (one per team)'),
+          ),
+      ],
+      if (cert != null)
+        Card(
+          key: const ValueKey('certificate'),
+          margin: const EdgeInsets.only(top: 16),
+          shape: RoundedRectangleBorder(
+            side: const BorderSide(color: purple, width: 2),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Text('Certificate of participation', style: theme.titleMedium),
+                const SizedBox(height: 8),
+                Text(
+                  cert['name'] == '' ? 'Participant' : cert['name'],
+                  style: theme.headlineSmall,
+                ),
+                if ((cert['team'] as String).isNotEmpty)
+                  Text('Team ${cert['team']}'),
+                const SizedBox(height: 6),
+                Text(
+                  'took part in the ${cert['competition']}'
+                  '${cert['place'] != null ? ' and placed #${cert['place']['place']}' : ''}.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${cert['date']} · Weybig · ID ${cert['id']}',
+                  style: theme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+    ];
   }
 
   void reloadWork() {
@@ -246,6 +549,16 @@ class CatalogPageState extends State<CatalogPage> {
       'registered': registration(entry!['id']) != null,
       'registration': registration(entry!['id']),
       'signedIn': accountKey != null,
+      if (live case final l?) ...{
+        'stage': l['stage'],
+        'finalist': l['finalist'],
+        'rounds': [
+          for (final r in l['rounds'])
+            {'id': r['id'], 'state': r['state'], 'mine': r['mine']},
+        ],
+        'results': l['results'],
+        'certificate': l['certificate'],
+      },
     },
     if (entry case final e? when widget.section != 'competitions') ...{
       'id': e['id'],
@@ -436,7 +749,8 @@ class CatalogPageState extends State<CatalogPage> {
       'Pick a topic, run a sample and change one thing to see what happens.',
     'challenges' =>
       'Build a project and save your draft. Enter live events in Competitions.',
-    'competitions' => 'Choose a competition to see the details and your registration.',
+    'competitions' =>
+      'Choose a competition to see the details and your registration.',
     _ => 'Answers about labs, free resources, problems and contact.',
   };
 
@@ -839,7 +1153,7 @@ class CatalogPageState extends State<CatalogPage> {
           padding: const EdgeInsets.only(top: 12),
           child: Text(message, semanticsLabel: message),
         ),
-      if (r != null && r['status'] != 'withdrawn') ...[
+      if (r != null && r['status'] != 'withdrawn' && live == null) ...[
         const SizedBox(height: 18),
         Text('What happens next', style: theme.titleMedium),
         const Text(
@@ -847,6 +1161,7 @@ class CatalogPageState extends State<CatalogPage> {
           'Instagram @weybig12.',
         ),
       ],
+      ...takingPart(c, theme),
     ];
   }
 

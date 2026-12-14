@@ -12,16 +12,18 @@ import unittest
 
 LIB = Path(__file__).resolve().parent.parent / "lib"
 HANDLER = re.compile(r"\b(onPressed|onTap|onChanged|onDestinationSelected)\s*:")
-FIELDS = {"hypothesis", "input", "findings", "evidence", "email", "code", "agent-code"}  # `set` choices
+FIELDS = {"hypothesis", "input", "findings", "evidence", "email", "code", "agent-code",
+          "submission", "link", "ai-use", "appeal"}  # `set` choices (and answer-<question id>)
 DIRECT = {"run", "save", "back"}
 # Display-only keys: read in state, never tapped.
-DISPLAY = {"output", "verdict", "lab-howto", "labs-explainer", "account-message"}
+DISPLAY = {"output", "verdict", "lab-howto", "labs-explainer", "account-message", "timer", "stage", "certificate"}
 # Tapped by its visible text in tool/control.dart (`retry`).
 BY_TEXT = {"Retry opening notebook"}
 
 
 def reachable(key):
-    return (key.startswith(("pick-", "open-")) or key in FIELDS or key in DIRECT
+    # answer-<question id>: a timed round's typed answer, typed with `set answer-<question id>`.
+    return (key.startswith(("pick-", "open-", "answer-")) or key in FIELDS or key in DIRECT
             or key in DISPLAY or key.startswith("help-"))
 
 

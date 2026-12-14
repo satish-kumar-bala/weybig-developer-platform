@@ -55,12 +55,19 @@ TOOLS = [
                     "delete, confirm, cancel. open <lab>: retrieval, automation or ads. set <field> <value>: "
                     "hypothesis, input, findings or evidence; on the account screen email, code or agent-code. Account "
                     "screen: choose account, send-code, verify, change-email, connect, refresh, disconnect-<id>, "
-                    "sign-out, delete-account. run, save, back, retry.",
+                    "sign-out, delete-account. Competition page: choose register-<id>, signin-<id>, "
+                    "leave-<id>, round-<round>, appeal-<id>, rules, instagram. In a timed round: choose "
+                    "<question id>-<option number>, set answer-<question id> <text>, choose send, then done. "
+                    "In a submission: set submission, link, ai-use, then choose submit. run, save, back, retry.",
      "inputSchema": {"type": "object", "properties": {
          "action": {"type": "string", "enum": ["choose", "open", "set", "run", "save", "back", "retry"]},
          "id": {"type": "string"},
-         "field": {"type": "string", "enum": ["hypothesis", "input", "findings", "evidence", "email", "code",
-                                              "agent-code"]},
+         "field": {"type": "string", "description": "hypothesis, input, findings, evidence, email, code, "
+                   "agent-code, submission, link, ai-use, appeal, or answer-<question id> in a timed round",
+                   "pattern": "^(hypothesis|input|findings|evidence|email|code|agent-code|submission|link|ai-use|"
+                              "appeal|answer-[a-z0-9-]+)$",
+                   "examples": ["hypothesis", "input", "findings", "evidence", "email", "code", "agent-code",
+                                "submission", "link", "ai-use", "appeal"]},
          "value": {"type": "string"}}, "required": ["action"]}},
     {"name": "weybig_login",
      "description": "Start connecting this computer to the participant's Weybig Developer account. Returns a "
@@ -110,6 +117,16 @@ TOOLS = [
                     "Competition, The 6 or 7 Race), found by the account's verified email: team, members, "
                     "leader or member, registered or withdrawn. Read-only: withdrawing is done in the app.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "weybig_competition",
+     "description": "One competition for the participant: stage, rounds (open, closed, their team's part), "
+                    "finalist or not, results, appeal and certificate. Read-only: rounds are taken, work is "
+                    "submitted and appeals are sent by the participant in the app.",
+     "inputSchema": {"type": "object", "properties": {"competition": {"type": "string"}},
+                     "required": ["competition"]}},
+    {"name": "weybig_results",
+     "description": "A competition's published results: places, teams, first names and prizes.",
+     "inputSchema": {"type": "object", "properties": {"competition": {"type": "string"}},
+                     "required": ["competition"]}},
     {"name": "weybig_logout",
      "description": "Disconnect this computer from the participant's account.",
      "inputSchema": {"type": "object", "properties": {}}},
@@ -167,6 +184,10 @@ def call(name, args):
         return text(weybig_client.entries())
     if name == "weybig_registrations":
         return text(weybig_client.registrations())
+    if name == "weybig_competition":
+        return text(weybig_client.competition(args["competition"]))
+    if name == "weybig_results":
+        return text(weybig_client.results(args["competition"]))
     if name == "weybig_logout":
         return text(weybig_client.logout())
     if name == "weybig_cost":

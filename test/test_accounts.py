@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import time
 import urllib.error
 import urllib.request
 
@@ -382,3 +383,151 @@ class WebsiteRegistrations(Accounts):
 
     def test_needs_sign_in(self):
         self.assertEqual(self.call("GET", "/me/registrations")[0], 401)
+
+
+class CompetitionRounds(unittest.TestCase):
+    """14-Dec-2026: taking part in the app. The admin page sets the stage, rounds, finalists and results (rows written
+    here directly, as the website backend would); the app starts a timed round, answers, submits work and appeals."""
+    T0 = 1_800_000_000  # a fixed clock
+
+    @classmethod
+    def setUpClass(cls):
+        Accounts.setUpClass.__func__(cls)
+        cls.clock = [cls.T0]
+        cls.real_now = weybig_accounts.now
+        weybig_accounts.now = lambda: cls.clock[0]
+
+    @classmethod
+    def tearDownClass(cls):
+        weybig_accounts.now = cls.real_now
+        Accounts.tearDownClass.__func__(cls)
+
+    call = Accounts.call
+    sign_in = Accounts.sign_in
+    counter = __import__("itertools").count(500)
+
+    def iso(self, offset):
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.T0 + offset))
+
+    def setUp(self):
+        self.clock[0] = self.T0
+        self.s = weybig_api._ACCOUNTS.signups
+        self.s.items.clear()
+        put = self.s.put
+        for lead, members, extra in (("lead@x.com", [("Ravi", "ravi@x.com")], {}), ("solo@x.com", [], {}),
+                                     ("unconf@x.com", [], {"verified": False}), ("gone@x.com", [], {"withdrawn": True})):
+            put({"pk": f"hackathon#EMAIL#{lead}", "email": lead, "firstName": lead.split("@")[0].title(), "verified": True,
+                 "position": 1, "team": {"name": lead[:4] + " team", "members": [{"name": n, "email": e} for n, e in members]},
+                 **extra})
+            for _, e in members:
+                put({"pk": f"hackathon#MEMBER#{e}", "leader": lead})
+        put({"pk": "hackathon#COMP", "stage": "round1", "rounds": ["r1", "final"], "finalists": [],
+             "prizes": [{"place": 1, "label": "First", "amountRs": 5000}]})
+        put({"pk": "hackathon#ROUND#r1", "id": "r1", "kind": "quiz", "title": "Round 1", "who": "all", "minutes": 10,
+             "draw": 3, "opensAt": self.iso(-60), "closesAt": self.iso(3600), "questions": [
+                 {"id": "q1", "type": "choice", "text": "Pick B", "options": ["A", "B"], "answer": 1, "points": 1},
+                 {"id": "q2", "type": "number", "text": "Pi to 2 places", "answer": 3.14, "tolerance": 0.005, "points": 2},
+                 {"id": "q3", "type": "text", "text": "Capital", "answer": ["New Delhi", "Delhi"], "points": 1}]})
+        put({"pk": "hackathon#ROUND#final", "id": "final", "kind": "submission", "title": "Final", "who": "finalists",
+             "askAiUse": True, "askLink": True, "opensAt": self.iso(-60), "closesAt": self.iso(7200)})
+        self.lead = self.sign_in("lead@x.com")
+        self.member = self.sign_in("ravi@x.com")
+
+    def test_timed_round_one_attempt_per_team(self):
+        status, body, _ = self.call("GET", "/me/competitions/hackathon", key=self.member)
+        self.assertEqual(status, 200, body)
+        r1 = body["rounds"][0]
+        self.assertEqual((r1["state"], r1["can_take_part"], r1["questions"], r1["mine"]), ("open", True, 3, None))
+        self.assertIsNone(body["finalist"])
+        status, started, _ = self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=self.member)
+        self.assertEqual(status, 200, started)
+        self.assertEqual(sorted(q["id"] for q in started["questions"]), ["q1", "q2", "q3"])
+        self.assertNotIn("answer", json.dumps(started["questions"]))  # answers never reach the phone
+        self.assertEqual(started["seconds_left"], 600)
+        # the team leader opening it sees the same attempt and the same clock
+        self.clock[0] += 120
+        again = self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=self.lead)[1]
+        self.assertEqual((again["seconds_left"], again["started_by"]), (480, "ravi@x.com"))
+        status, done, _ = self.call("POST", "/me/competitions/hackathon/rounds/r1/answers",
+                                    {"answers": {"q1": "1", "q2": "3.141", "q3": " new   delhi "}}, key=self.lead)
+        self.assertEqual((status, done["finished"], done["late"]), (200, True, False))
+        att = self.s.get("hackathon#ATTEMPT#r1#lead@x.com")
+        self.assertEqual((att["score"], att["max"], att["timeMs"]), (4, 4, 120000))
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/r1/answers", {"answers": {}}, key=self.lead)[0], 409)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=self.lead)[0], 409)
+        # the score shows only after the round closes
+        self.assertNotIn("score", self.call("GET", "/me/competitions/hackathon", key=self.lead)[1]["rounds"][0]["mine"])
+        self.clock[0] = self.T0 + 3600
+        mine = self.call("GET", "/me/competitions/hackathon", key=self.lead)[1]["rounds"][0]["mine"]
+        self.assertEqual((mine["score"], mine["max"]), (4, 4))
+
+    def test_time_limit_and_who_may_take_part(self):
+        solo = self.sign_in("solo@x.com")
+        self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=solo)
+        self.clock[0] += 600 + 61  # past the timer and the grace
+        done = self.call("POST", "/me/competitions/hackathon/rounds/r1/answers", {"answers": {"q1": "1"}}, key=solo)[1]
+        self.assertTrue(done["late"])
+        self.assertEqual(self.s.get("hackathon#ATTEMPT#r1#solo@x.com")["score"], 0)
+        # not confirmed, withdrawn, not registered, agents: refused
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=self.sign_in("unconf@x.com"))[0], 403)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=self.sign_in("gone@x.com"))[0], 403)
+        self.assertEqual(self.call("GET", "/me/competitions/hackathon", key=self.sign_in("stranger@x.com"))[0], 404)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/nope/start", key=self.lead)[0], 404)
+        # a round that has not opened yet
+        rnd = self.s.get("hackathon#ROUND#r1")
+        rnd["opensAt"] = self.iso(10_000)
+        self.s.put(rnd)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/r1/start", key=self.lead)[0], 409)
+
+    def test_final_submission_receipt_results_appeal_certificate(self):
+        # the final is for finalists only
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/final/submission",
+                                   {"text": "x", "ai_use": "none"}, key=self.lead)[0], 403)
+        comp = self.s.get("hackathon#COMP")
+        comp["finalists"] = ["lead@x.com"]
+        self.s.put(comp)
+        body = self.call("GET", "/me/competitions/hackathon", key=self.member)[1]
+        self.assertTrue(body["finalist"])
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/final/submission", {"text": "Our app"}, key=self.lead)[0], 400)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/final/submission",
+                                   {"text": "Our app", "ai_use": "Claude for tests", "link": "http://x"}, key=self.lead)[0], 400)
+        status, sub, _ = self.call("POST", "/me/competitions/hackathon/rounds/final/submission",
+                                   {"text": "Our app", "ai_use": "Claude for tests", "link": "https://github.com/x/y"}, key=self.lead)
+        self.assertEqual(status, 200, sub)
+        self.assertEqual(len(sub["receipt"]), 12)
+        self.clock[0] += 30
+        sub2 = self.call("POST", "/me/competitions/hackathon/rounds/final/submission",
+                         {"text": "Our app v2", "ai_use": "Claude for tests"}, key=self.member)[1]
+        self.assertTrue(sub2["replaced_earlier"])
+        self.assertEqual(self.s.get("hackathon#SUB#final#lead@x.com")["edits"], 1)
+        # not open after it closes
+        self.clock[0] = self.T0 + 7200
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/rounds/final/submission",
+                                   {"text": "late", "ai_use": "x"}, key=self.lead)[0], 409)
+        # appeals wait for results; results are public once published (no emails, no payment details)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/appeal", {"text": "Please look"}, key=self.lead)[0], 409)
+        self.assertFalse(self.call("GET", "/results/hackathon")[1]["published"])
+        self.s.put({"pk": "hackathon#RESULTS", "published": True, "publishedAt": "2027-01-25T10:00:00Z", "places": [
+            {"place": 1, "team": "lead@x.com", "name": "lead team", "people": ["Lead", "Ravi"], "prize": "First",
+             "amountRs": 5000, "paidRef": "UPI 9"}]})
+        public = self.call("GET", "/results/hackathon")[1]
+        self.assertEqual(public["places"][0]["team"], "lead team")
+        self.assertNotIn("lead@x.com", json.dumps(public))
+        self.assertNotIn("UPI", json.dumps(public))
+        body = self.call("GET", "/me/competitions/hackathon", key=self.member)[1]
+        self.assertEqual(body["my_place"], {"place": 1, "prize": "First"})
+        self.assertEqual((body["certificate"]["name"], body["certificate"]["competition"]), ("Ravi", "Weybig Hackathon"))
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/appeal", {"text": "Please look"}, key=self.member)[0], 200)
+        self.assertEqual(self.call("POST", "/me/competitions/hackathon/appeal", {"text": "Again"}, key=self.lead)[0], 409)
+        self.assertEqual(self.call("GET", "/me/competitions/hackathon", key=self.lead)[1]["appeal"]["text"], "Please look")
+
+
+class DynamoNumbers(unittest.TestCase):
+    def test_nested_numbers_round_trip(self):
+        from decimal import Decimal
+        raw = {"pk": "x", "n": Decimal("4"), "f": Decimal("3.14"), "qs": [{"answer": Decimal("2.5"), "options": ["a"]}]}
+        plain = weybig_accounts._from_dynamo(raw)
+        self.assertEqual(plain, {"pk": "x", "n": 4, "f": 3.14, "qs": [{"answer": 2.5, "options": ["a"]}]})
+        self.assertIsInstance(plain["n"], int)
+        back = weybig_accounts._to_dynamo(plain)
+        self.assertEqual(back["qs"][0]["answer"], Decimal("2.5"))

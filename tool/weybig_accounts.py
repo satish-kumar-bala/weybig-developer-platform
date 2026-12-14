@@ -148,6 +148,37 @@ class MemorySignups:
     def delete(self, pk):
         self.items.pop(pk, None)
 
+    def put_new(self, item):
+        """Write only if the key is new. False if it already exists (someone was first)."""
+        if item["pk"] in self.items:
+            return False
+        self.put(item)
+        return True
+
+
+def _from_dynamo(value):
+    """DynamoDB numbers come back as Decimal, also inside lists and maps."""
+    from decimal import Decimal
+    if isinstance(value, Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    if isinstance(value, dict):
+        return {k: _from_dynamo(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_from_dynamo(v) for v in value]
+    return value
+
+
+def _to_dynamo(value):
+    """DynamoDB will not take Python floats: send them as Decimal."""
+    from decimal import Decimal
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, dict):
+        return {k: _to_dynamo(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_to_dynamo(v) for v in value]
+    return value
+
 
 class DynamoSignups:
     """The website sign-up list table (scouter-waitlist): partition key `pk` only. The website owns the rows;
@@ -159,13 +190,23 @@ class DynamoSignups:
 
     def get(self, pk):
         item = self.table.get_item(Key={"pk": pk}).get("Item")
-        return DynamoStore._plain(item) if item else None
+        return _from_dynamo(item) if item else None
 
     def put(self, item):
-        self.table.put_item(Item=item)
+        self.table.put_item(Item=_to_dynamo(item))
 
     def delete(self, pk):
         self.table.delete_item(Key={"pk": pk})
+
+    def put_new(self, item):
+        from botocore.exceptions import ClientError
+        try:
+            self.table.put_item(Item=_to_dynamo(item), ConditionExpression="attribute_not_exists(pk)")
+            return True
+        except ClientError as error:
+            if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                return False
+            raise
 
 
 # ── email ───────────────────────────────────────────────────────────────────
@@ -619,6 +660,267 @@ class Accounts(WorkMailbox):
         self.signups.delete(f"{comp_id}#MEMBER#{email}")
         self.count("team_leaves")
         return {"competition": comp_id, "done": "left_team", "already": False}
+
+    # competition rounds (14-Dec-2026). The website owns registrations and the admin page (weybig.com/admin/competitions)
+    # owns the setup: stage, rounds and questions, finalists, judging and results. The app takes part. The rows are
+    # shared with the website backend by exact key (see competitions.mjs there); a team is keyed by its leader's email.
+    GRACE_SECONDS = 60  # answers sent this long after the timer ends still count (slow networks)
+
+    @staticmethod
+    def _ts(value):
+        """ISO time -> epoch seconds, or None when not set."""
+        import datetime
+        if not value:
+            return None
+        try:
+            return int(datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp())
+        except ValueError:
+            return None
+
+    @staticmethod
+    def _iso(epoch):
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
+
+    def _setup(self, comp_id):
+        return self.signups.get(f"{comp_id}#COMP") or {}
+
+    def _team_of(self, caller, comp_id):
+        if comp_id not in self._event_ids():
+            raise ApiError(404, f"No competition with id {comp_id!r}.")
+        email = self._profile(caller["user"]).get("email", "")
+        if not email:
+            raise ApiError(403, "Sign in with the email you registered with on weybig.com.")
+        role, lead = self._found(comp_id, email)
+        if not lead:
+            raise ApiError(404, "There is no registration with your email for this competition. "
+                                "Register on weybig.com, or ask your team leader to add this email.")
+        return email, role, lead
+
+    def _round_state(self, rnd):
+        t, opens, closes = now(), self._ts(rnd.get("opensAt")), self._ts(rnd.get("closesAt"))
+        if not opens or t < opens:
+            return "not_open"
+        if closes and t >= closes:
+            return "closed"
+        return "open"
+
+    def _may_take_part(self, setup, rnd, lead):
+        if lead.get("withdrawn"):
+            return "Your team has withdrawn from this competition."
+        if not (lead.get("verified") or lead.get("via") == "google"):
+            return "The team leader has not confirmed the registration email yet. Ask them to open the email from Weybig."
+        if rnd.get("who") == "finalists" and lead["email"] not in (setup.get("finalists") or []):
+            return "This round is only for the finalists."
+        return ""
+
+    def _open_round(self, caller, comp_id, rid, kind):
+        if caller["kind"] != "app":
+            raise ApiError(403, "Take part from the Weybig Developer app, not from an agent.")
+        email, role, lead = self._team_of(caller, comp_id)
+        setup = self._setup(comp_id)
+        rnd = self.signups.get(f"{comp_id}#ROUND#{rid}") if rid in (setup.get("rounds") or []) else None
+        if not rnd or rnd.get("kind") != kind:
+            raise ApiError(404, "There is no such round in this competition.")
+        refusal = self._may_take_part(setup, rnd, lead)
+        if refusal:
+            raise ApiError(403, refusal)
+        return email, lead, setup, rnd
+
+    @staticmethod
+    def _public_results(res):
+        if not res or not res.get("published"):
+            return None
+        return {"published": res.get("publishedAt", ""), "note": res.get("note", ""),
+                "places": [{"place": x["place"], "team": x.get("name", ""), "people": x.get("people", []),
+                            "prize": x.get("prize", "")} for x in res.get("places", [])]}
+
+    def competition(self, caller, comp_id):
+        """Everything about one competition for this person: stage, rounds and their own part, finalist or not,
+        results, their appeal and their participation certificate."""
+        email, role, lead = self._team_of(caller, comp_id)
+        setup = self._setup(comp_id)
+        team = lead["email"]
+        rounds = []
+        for rid in setup.get("rounds") or []:
+            rnd = self.signups.get(f"{comp_id}#ROUND#{rid}")
+            if not rnd:
+                continue
+            state = self._round_state(rnd)
+            item = {"id": rid, "title": rnd.get("title", rid), "kind": rnd.get("kind"), "who": rnd.get("who", "all"),
+                    "instructions": rnd.get("instructions", ""), "opens": rnd.get("opensAt", ""),
+                    "closes": rnd.get("closesAt", ""), "state": state,
+                    "can_take_part": not self._may_take_part(setup, rnd, lead),
+                    "why_not": self._may_take_part(setup, rnd, lead)}
+            if rnd.get("kind") == "quiz":
+                item.update({"minutes": rnd.get("minutes", 0),
+                             "questions": rnd.get("draw") or len(rnd.get("questions") or [])})
+                att = self.signups.get(f"{comp_id}#ATTEMPT#{rid}#{team}")
+                mine = None
+                if att:
+                    mine = {"started": att.get("startedAt", ""), "started_by": att.get("startedBy", ""),
+                            "deadline": self._iso(att["deadline"]), "finished": bool(att.get("submittedAt"))}
+                    if state == "closed" and att.get("submittedAt"):
+                        mine.update({"score": att.get("score", 0), "max": att.get("max", 0)})
+                item["mine"] = mine
+            else:
+                item.update({"ask_link": bool(rnd.get("askLink")), "ask_ai_use": bool(rnd.get("askAiUse"))})
+                sub = self.signups.get(f"{comp_id}#SUB#{rid}#{team}")
+                item["mine"] = None if not sub else {
+                    "submitted": sub.get("submittedAt", ""), "by": sub.get("by", ""), "receipt": sub.get("receipt", ""),
+                    "text": sub.get("text", ""), "link": sub.get("link", ""), "ai_use": sub.get("aiUse", ""),
+                    "edits": sub.get("edits", 0)}
+            rounds.append(item)
+        finalists = setup.get("finalists") or []
+        results = self._public_results(self.signups.get(f"{comp_id}#RESULTS"))
+        mine_place = None
+        if results:
+            raw = self.signups.get(f"{comp_id}#RESULTS") or {}
+            mine_place = next(({"place": x["place"], "prize": x.get("prize", "")}
+                               for x in raw.get("places", []) if x.get("team") == team), None)
+        appeal = self.signups.get(f"{comp_id}#APPEAL#{team}")
+        name = self._profile(caller["user"]).get("name", "") or (
+            lead.get("firstName", "") if role == "leader" else next(
+                (m.get("name", "") for m in (lead.get("team") or {}).get("members") or [] if m.get("email") == email), ""))
+        certificate = None
+        if results and not lead.get("withdrawn"):
+            certificate = {"id": digest(f"{comp_id}|{email}")[:10].upper(), "name": name,
+                           "team": (lead.get("team") or {}).get("name", ""),
+                           "competition": dict((c["id"], c["name"]) for c in self._competitions())[comp_id],
+                           "date": results["published"][:10], "place": mine_place}
+        self.count("competition_views")
+        return {"competition": comp_id, "stage": setup.get("stage", "registration_open"),
+                "dates": setup.get("dates", {}), "place": setup.get("place", ""), "rules": setup.get("rules", ""),
+                "prizes": setup.get("prizes", []), "role": role, "team": (lead.get("team") or {}).get("name", ""),
+                "withdrawn": bool(lead.get("withdrawn")), "rounds": rounds,
+                "finalist": (team in finalists) if finalists else None,
+                "results": results, "my_place": mine_place,
+                "appeal": None if not appeal else {"text": appeal.get("text", ""), "sent": appeal.get("at", ""),
+                                                   "answer": appeal.get("answer", "")},
+                "certificate": certificate}
+
+    def start_round(self, caller, comp_id, rid):
+        """Start (or come back to) the team's timed round. One attempt per team; the server keeps the time."""
+        import random
+        email, lead, setup, rnd = self._open_round(caller, comp_id, rid, "quiz")
+        key = f"{comp_id}#ATTEMPT#{rid}#{lead['email']}"
+        att = self.signups.get(key)
+        if not att:
+            if self._round_state(rnd) != "open":
+                raise ApiError(409, "This round is not open now.")
+            pool = rnd.get("questions") or []
+            draw = rnd.get("draw") or len(pool)
+            picked = random.sample(pool, min(draw, len(pool)))
+            t = now()
+            deadline = t + int(rnd.get("minutes", 20)) * 60
+            closes = self._ts(rnd.get("closesAt"))
+            if closes:
+                deadline = min(deadline, closes)
+            att = {"pk": key, "team": lead["email"], "rid": rid, "startedAt": self._iso(t), "startedEpoch": t,
+                   "deadline": deadline, "startedBy": email, "qids": [q["id"] for q in picked]}
+            if not self.signups.put_new(att):
+                att = self.signups.get(key)  # a teammate started it at the same moment
+            else:
+                self.count("rounds_started")
+        if att.get("submittedAt"):
+            raise ApiError(409, "Your team has already finished this round.")
+        by_id = {q["id"]: q for q in rnd.get("questions") or []}
+        questions = [{"id": q["id"], "type": q["type"], "text": q["text"], "options": q.get("options", []),
+                      "points": q.get("points", 1)} for q in (by_id.get(i) for i in att["qids"]) if q]
+        return {"competition": comp_id, "round": rid, "title": rnd.get("title", rid),
+                "instructions": rnd.get("instructions", ""), "deadline": self._iso(att["deadline"]),
+                "seconds_left": max(0, att["deadline"] - now()), "started_by": att.get("startedBy", ""),
+                "questions": questions}
+
+    @staticmethod
+    def _right(q, given):
+        if given is None or given == "":
+            return False
+        try:
+            if q["type"] == "choice":
+                return int(given) == int(q["answer"])
+            if q["type"] == "number":
+                return abs(float(given) - float(q["answer"])) <= float(q.get("tolerance", 0)) + 1e-9
+        except (TypeError, ValueError):
+            return False
+        norm = lambda v: " ".join(str(v).lower().split())
+        return norm(given) in {norm(a) for a in q.get("answer") or []}
+
+    def answer_round(self, caller, comp_id, rid, data):
+        """Send the team's answers once. Scored at once; the score is shown after the round closes."""
+        email, lead, setup, rnd = self._open_round(caller, comp_id, rid, "quiz")
+        key = f"{comp_id}#ATTEMPT#{rid}#{lead['email']}"
+        att = self.signups.get(key)
+        if not att:
+            raise ApiError(409, "Start the round first.")
+        if att.get("submittedAt"):
+            raise ApiError(409, "Your team has already finished this round.")
+        answers = data.get("answers")
+        if not isinstance(answers, dict):
+            raise ApiError(400, "Send the answers as {question id: answer}.")
+        t = now()
+        late = t > att["deadline"] + self.GRACE_SECONDS
+        by_id = {q["id"]: q for q in rnd.get("questions") or []}
+        kept = {i: str(answers.get(i, ""))[:200] for i in att["qids"]}
+        score = 0 if late else sum(by_id[i].get("points", 1) for i in att["qids"] if i in by_id and self._right(by_id[i], kept[i]))
+        att.update({"answers": kept, "score": score, "late": late, "submittedBy": email,
+                    "max": sum(by_id[i].get("points", 1) for i in att["qids"] if i in by_id),
+                    "submittedAt": self._iso(t), "timeMs": max(0, t - att.get("startedEpoch", t)) * 1000})
+        self.signups.put(att)
+        self.count("rounds_finished")
+        if late:
+            return {"finished": True, "late": True,
+                    "message": "Time was up before the answers arrived, so they could not count."}
+        return {"finished": True, "late": False, "score_shown": rnd.get("closesAt", "") or "when the round closes"}
+
+    def submit_work(self, caller, comp_id, rid, data):
+        """The team's submission for a judged round: kept with a timestamped receipt; changes allowed until it closes."""
+        import hashlib
+        email, lead, setup, rnd = self._open_round(caller, comp_id, rid, "submission")
+        if self._round_state(rnd) != "open":
+            raise ApiError(409, "This round is not open for submissions now.")
+        text = str(data.get("text", "")).strip()[:8000]
+        link = str(data.get("link", "")).strip()[:500]
+        ai_use = str(data.get("ai_use", "")).strip()[:2000]
+        if not text:
+            raise ApiError(400, "Describe what you made.")
+        if link and not re.match(r"^https://[^\s]+$", link):
+            raise ApiError(400, "The link must start with https://")
+        if rnd.get("askAiUse") and not ai_use:
+            raise ApiError(400, "Say how you used AI (or write that you did not).")
+        key = f"{comp_id}#SUB#{rid}#{lead['email']}"
+        old = self.signups.get(key) or {}
+        stamp = self._iso(now())
+        receipt = hashlib.sha256(f"{comp_id}|{rid}|{lead['email']}|{stamp}|{text}|{link}|{ai_use}".encode()).hexdigest()[:12].upper()
+        self.signups.put({"pk": key, "team": lead["email"], "rid": rid, "text": text, "link": link, "aiUse": ai_use,
+                          "by": email, "submittedAt": stamp, "receipt": receipt, "edits": (old.get("edits", -1) + 1)})
+        self.count("submissions")
+        return {"submitted": stamp, "receipt": receipt, "replaced_earlier": bool(old)}
+
+    def appeal(self, caller, comp_id, data):
+        """One appeal per team, after the results are out."""
+        if caller["kind"] != "app":
+            raise ApiError(403, "Send an appeal from the Weybig Developer app.")
+        email, role, lead = self._team_of(caller, comp_id)
+        if lead.get("withdrawn"):
+            raise ApiError(403, "Your team has withdrawn from this competition.")
+        if not self._public_results(self.signups.get(f"{comp_id}#RESULTS")):
+            raise ApiError(409, "Appeals open when the results are published.")
+        text = str(data.get("text", "")).strip()[:2000]
+        if not text:
+            raise ApiError(400, "Write what you would like us to look at again.")
+        item = {"pk": f"{comp_id}#APPEAL#{lead['email']}", "team": lead["email"], "text": text, "by": email,
+                "at": self._iso(now())}
+        if not self.signups.put_new(item):
+            raise ApiError(409, "Your team has already sent its one appeal.")
+        self.count("appeals")
+        return {"sent": item["at"]}
+
+    def results(self, comp_id):
+        """Published results of one competition (no sign-in needed)."""
+        if comp_id not in self._event_ids():
+            raise ApiError(404, f"No competition with id {comp_id!r}.")
+        found = self._public_results(self.signups.get(f"{comp_id}#RESULTS"))
+        return {"competition": comp_id, "published": bool(found), **(found or {"places": []})}
 
     # the participant behind a key
     def me(self, caller):

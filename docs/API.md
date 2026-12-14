@@ -83,6 +83,12 @@ Account, coding agents, work and competitions (no sign-in to use the app; email 
 | Your registration (leader or member, team, members, registered / withdrawn) | `registrations` | `GET /v1/me/registrations` | `weybig_registrations` |
 | Withdraw (leader) / Leave the team (member, = decline), confirm | `choose leave-<id>`, `choose confirm` | `DELETE /v1/me/registrations/{id}` (app key only) | `weybig_app_action` |
 | Follow @weybig12 on Instagram | `choose instagram` | - | - |
+| The competition now: stage, rounds, finalist, results, appeal, certificate | `competition <id>` | `GET /v1/me/competitions/{id}` | `weybig_competition` |
+| Start the round / Continue (timed, one attempt per team) | `choose round-<round>` | `POST /v1/me/competitions/{id}/rounds/{round}/start` (app key only) | `weybig_app_action` |
+| Send my answers | `choose send`, `choose confirm` | `POST /v1/me/competitions/{id}/rounds/{round}/answers` (app key only) | `weybig_app_action` |
+| Submit / Change my submission (receipt) | `choose round-<round>`, `choose submit` | `POST /v1/me/competitions/{id}/rounds/{round}/submission` (app key only) | `weybig_app_action` |
+| Send an appeal (one per team, after results) | `choose appeal-<id>` | `POST /v1/me/competitions/{id}/appeal` (app key only) | `weybig_app_action` |
+| Results (public) | `results <id>` | `GET /v1/results/{id}` | `weybig_results` |
 | Older in-app entries (kept for old app versions) | `enter <id>`, `entries` | `POST`/`GET /v1/me/entries` | `weybig_enter`, `weybig_entries` |
 | Details on weybig.com | `choose details-<id>` | (link) | `weybig_app_action` |
 | Staff: cost and usage | `cost [--month YYYY-MM]` | (owner page, later) | `weybig_cost` |

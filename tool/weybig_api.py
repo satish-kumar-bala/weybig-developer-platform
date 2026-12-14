@@ -83,7 +83,7 @@ def openapi(base="/v1"):
 
 
 _ACCOUNTS = None
-ACCOUNT_ROOTS = {"auth", "login", "me"}
+ACCOUNT_ROOTS = {"auth", "login", "me", "results"}
 MAX_BODY = 64 * 1024
 
 
@@ -116,6 +116,10 @@ def account_route(method, parts, headers, body):
         ("POST", "login/token"): service.login_token,
     }
     joined = "/".join(parts)
+    if parts[0] == "results":
+        if method != "GET" or len(parts) != 2:
+            raise weybig_accounts.ApiError(404, "Use GET /v1/results/{competition id}.")
+        return 200, service.results(parts[1])
     if (method, joined) in open_routes:
         return 200, open_routes[(method, joined)](data)
     if not any(p == joined for (_, p) in open_routes) and not joined.startswith("me") and joined != "login/approve":
@@ -143,6 +147,18 @@ def account_route(method, parts, headers, body):
     }
     if (method, joined) in work_routes:
         return 200, work_routes[(method, joined)]()
+    if len(parts) >= 3 and parts[:2] == ["me", "competitions"]:
+        comp = parts[2]
+        if method == "GET" and len(parts) == 3:
+            return 200, service.competition(caller, comp)
+        if method == "POST" and len(parts) == 4 and parts[3] == "appeal":
+            return 200, service.appeal(caller, comp, data)
+        if method == "POST" and len(parts) == 6 and parts[3] == "rounds":
+            action = {"start": lambda: service.start_round(caller, comp, parts[4]),
+                      "answers": lambda: service.answer_round(caller, comp, parts[4], data),
+                      "submission": lambda: service.submit_work(caller, comp, parts[4], data)}.get(parts[5])
+            if action:
+                return 200, action()
     if method == "DELETE" and len(parts) == 3 and parts[:2] == ["me", "registrations"]:
         return 200, service.leave_registration(caller, parts[2])
     if method == "DELETE" and len(parts) == 3 and parts[:2] == ["me", "entries"]:
@@ -180,7 +196,11 @@ def route(method, path, headers=None, body=b""):
             "GET /v1/me", "DELETE /v1/me", "GET /v1/me/agents", "DELETE /v1/me/agents/{id}",
             "PUT /v1/me/snapshot", "GET /v1/me/work", "POST /v1/me/inbox", "GET /v1/me/inbox",
             "DELETE /v1/me/inbox", "POST /v1/me/entries", "GET /v1/me/entries",
-            "DELETE /v1/me/entries/{id}", "GET /v1/me/registrations", "DELETE /v1/me/registrations/{id}"],
+            "DELETE /v1/me/entries/{id}", "GET /v1/me/registrations", "DELETE /v1/me/registrations/{id}",
+            "GET /v1/me/competitions/{id}", "POST /v1/me/competitions/{id}/rounds/{round}/start",
+            "POST /v1/me/competitions/{id}/rounds/{round}/answers",
+            "POST /v1/me/competitions/{id}/rounds/{round}/submission", "POST /v1/me/competitions/{id}/appeal",
+            "GET /v1/results/{id}"],
             "sections": SECTION_HELP}
         return 200, body
     if parts == ["openapi.json"]:

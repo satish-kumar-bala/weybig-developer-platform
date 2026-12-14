@@ -117,14 +117,21 @@ class ScreenControls {
       case 'set':
         final key = args['field'], value = args['value'];
         if (![
-              'hypothesis',
-              'input',
-              'findings',
-              'evidence',
-              'email',
-              'code',
-              'agent-code',
-            ].contains(key) ||
+                  'hypothesis',
+                  'input',
+                  'findings',
+                  'evidence',
+                  'email',
+                  'code',
+                  'agent-code',
+                  // 14-Dec-2026: competitions (a submission, its link, AI use, an appeal)
+                  // and a timed round's typed answers (answer-<question id>).
+                  'submission',
+                  'link',
+                  'ai-use',
+                  'appeal',
+                ].contains(key) &&
+                !(key is String && key.startsWith('answer-')) ||
             value is! String) {
           throw const FormatException('Expected field and text value');
         }

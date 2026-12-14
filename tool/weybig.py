@@ -11,6 +11,7 @@ Two kinds of command:
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import urllib.error
@@ -51,8 +52,15 @@ def main():
     commands.add_parser("choose").add_argument("id")
     commands.add_parser("open").add_argument("id")
     edit = commands.add_parser("set")
-    edit.add_argument("field", choices=("input", "hypothesis", "findings", "evidence", "email", "code",
-                                         "agent-code"))
+    fields = ("input", "hypothesis", "findings", "evidence", "email", "code", "agent-code",
+              "submission", "link", "ai-use", "appeal")
+
+    def field_name(value):
+        if value in fields or re.fullmatch(r"answer-[a-z0-9-]+", value):
+            return value
+        raise argparse.ArgumentTypeError(f"choose one of {', '.join(fields)} or answer-<question id>")
+    edit.add_argument("field", type=field_name,
+                      help="One of: " + ", ".join(fields) + ", or answer-<question id> in a timed round")
     edit.add_argument("value")
     commands.add_parser("screenshot").add_argument("path", type=Path)
     commands.add_parser("overview", help="What the app contains (no app needed)")
@@ -93,6 +101,9 @@ def main():
     commands.add_parser("entries", help="Competitions you have entered")
     commands.add_parser("registrations", help="Your weybig.com competition registrations, found by your email "
                                                "(withdrawing is done in the app)")
+    commands.add_parser("competition", help="One competition for you: stage, rounds, finalist, results, "
+                                             "certificate (taking part is done in the app)").add_argument("id")
+    commands.add_parser("results", help="A competition's published results (no sign-in)").add_argument("id")
     cost = commands.add_parser("cost", help="Staff: measured AWS cost and usage of this platform")
     cost.add_argument("--month", help="YYYY-MM, default this month")
     args = parser.parse_args()
@@ -138,6 +149,12 @@ def main():
             return
         if args.action == "registrations":
             print(json.dumps(weybig_client.registrations(), indent=2))
+            return
+        if args.action == "competition":
+            print(json.dumps(weybig_client.competition(args.id), indent=2))
+            return
+        if args.action == "results":
+            print(json.dumps(weybig_client.results(args.id), indent=2))
             return
         if args.action == "cost":
             import weybig_cost
