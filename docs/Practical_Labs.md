@@ -1,3 +1,4 @@
+<!-- weybig:lesson-topics: lesson content for learners. Business words here are lesson topics, not our business. -->
 # Practical labs for students
 
 Choose Technical or Marketing in Learn, Labs or Challenges. Your selection follows you across the three tabs. Each group keeps the same topics in the same order. Start in Learn for a worked example and one question. In Labs, tap a topic to start the exercise directly. Use Challenges for an independent project and draft. Open Competitions for live events.

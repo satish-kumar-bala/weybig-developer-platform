@@ -7,6 +7,11 @@ business chose it. Before every commit `tool/check_public.py` runs (git hook `.g
 new machine with `printf '#!/bin/sh\nexec python tool/check_public.py\n' > .git/hooks/pre-commit`). If it refuses,
 move the file to `docs/internal/` or remove the internal wording - never bypass it with `--no-verify`.
 
+**Lesson topics are tagged.** Lessons teach business topics (go-to-market, revenue, pricing...). A file with lesson
+content carries the tag `weybig:lesson-topics` (a comment at the top, or `"_tag"` in JSON); only tagged files may use
+business-analysis words, so a lesson topic is never confused with our own business analysis. Words about OUR
+decisions (founder, ruling, business plan, investor...) are refused even in tagged files.
+
 ## Rule: every feature works four ways (project rule, 12 December 2026)
 
 "We will have MCP, API and CLI for this, as a rule for all the features, for everything. Just like how a human will be able to use, we should be able to use those things via MCP, API and CLI."

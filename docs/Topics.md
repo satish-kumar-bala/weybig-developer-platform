@@ -1,3 +1,4 @@
+<!-- weybig:lesson-topics: lesson content for learners. Business words here are lesson topics, not our business. -->
 # Weybig topics
 
 Choose Technical or Marketing in Learn, Labs or Challenges. Each group has 15 topics. Switch tabs to keep the same group. Competitions lists live events separately.
