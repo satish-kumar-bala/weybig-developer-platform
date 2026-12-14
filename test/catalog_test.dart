@@ -133,6 +133,7 @@ void main() {
       expect(catalog.competitions.map((c) => c['section']).toSet(), {
         'hackathons',
         'marketing',
+        'race',
       });
       for (final c in catalog.competitions) {
         expect(Uri.parse(c['url']).host, 'weybig.com');

@@ -139,9 +139,12 @@ def account_route(method, parts, headers, body):
         ("DELETE", "me/inbox"): lambda: service.ack(caller, data),
         ("POST", "me/entries"): lambda: service.enter(caller, data),
         ("GET", "me/entries"): lambda: service.entries(caller),
+        ("GET", "me/registrations"): lambda: service.registrations(caller),
     }
     if (method, joined) in work_routes:
         return 200, work_routes[(method, joined)]()
+    if method == "DELETE" and len(parts) == 3 and parts[:2] == ["me", "registrations"]:
+        return 200, service.leave_registration(caller, parts[2])
     if method == "DELETE" and len(parts) == 3 and parts[:2] == ["me", "entries"]:
         return 200, service.withdraw(caller, parts[2])
     if method == "DELETE" and len(parts) == 3 and parts[:2] == ["me", "agents"]:
@@ -177,7 +180,7 @@ def route(method, path, headers=None, body=b""):
             "GET /v1/me", "DELETE /v1/me", "GET /v1/me/agents", "DELETE /v1/me/agents/{id}",
             "PUT /v1/me/snapshot", "GET /v1/me/work", "POST /v1/me/inbox", "GET /v1/me/inbox",
             "DELETE /v1/me/inbox", "POST /v1/me/entries", "GET /v1/me/entries",
-            "DELETE /v1/me/entries/{id}"],
+            "DELETE /v1/me/entries/{id}", "GET /v1/me/registrations", "DELETE /v1/me/registrations/{id}"],
             "sections": SECTION_HELP}
         return 200, body
     if parts == ["openapi.json"]:

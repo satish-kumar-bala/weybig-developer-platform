@@ -91,6 +91,8 @@ def main():
     commands.add_parser("competitions", help="The real competitions and their status (no app needed)")
     commands.add_parser("enter", help="Enter a competition with your account's email").add_argument("id")
     commands.add_parser("entries", help="Competitions you have entered")
+    commands.add_parser("registrations", help="Your weybig.com competition registrations, found by your email "
+                                               "(withdrawing is done in the app)")
     cost = commands.add_parser("cost", help="Staff: measured AWS cost and usage of this platform")
     cost.add_argument("--month", help="YYYY-MM, default this month")
     args = parser.parse_args()
@@ -133,6 +135,9 @@ def main():
             return
         if args.action == "entries":
             print(json.dumps(weybig_client.entries(), indent=2))
+            return
+        if args.action == "registrations":
+            print(json.dumps(weybig_client.registrations(), indent=2))
             return
         if args.action == "cost":
             import weybig_cost

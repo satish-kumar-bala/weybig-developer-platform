@@ -105,6 +105,11 @@ TOOLS = [
     {"name": "weybig_entries",
      "description": "Competitions the participant has entered.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "weybig_registrations",
+     "description": "The participant's competition registrations made on weybig.com (Hackathon, Marketing "
+                    "Competition, The 6 or 7 Race), found by the account's verified email: team, members, "
+                    "leader or member, registered or withdrawn. Read-only: withdrawing is done in the app.",
+     "inputSchema": {"type": "object", "properties": {}}},
     {"name": "weybig_logout",
      "description": "Disconnect this computer from the participant's account.",
      "inputSchema": {"type": "object", "properties": {}}},
@@ -160,6 +165,8 @@ def call(name, args):
         return text(weybig_client.enter(args["competition"]))
     if name == "weybig_entries":
         return text(weybig_client.entries())
+    if name == "weybig_registrations":
+        return text(weybig_client.registrations())
     if name == "weybig_logout":
         return text(weybig_client.logout())
     if name == "weybig_cost":

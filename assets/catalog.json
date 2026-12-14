@@ -1760,6 +1760,21 @@
         "Date announced soon"
       ],
       "url": "https://weybig.com/marketing-competition"
+    },
+    {
+      "id": "six-or-seven-race",
+      "section": "race",
+      "name": "The 6 or 7 Race",
+      "status": "Registration open",
+      "summary": "6 or 7? Just for fun. Chase the clues with your friends, on your own or as a squad.",
+      "facts": [
+        "Cash prizes from ₹500 to ₹2,000",
+        "Free entry",
+        "On your own or a squad of up to 4",
+        "Clue hints on Instagram @weybig12 during the race",
+        "Date and place announced soon"
+      ],
+      "url": "https://weybig.com/6-or-7-race"
     }
   ],
   "marketing": [
@@ -2575,8 +2590,8 @@
     },
     {
       "id": "competitions",
-      "title": "Competitions: how to enter",
-      "body": "In the Competitions tab, choose the Weybig Hackathon or the Weybig Marketing Competition. Its page shows the details: a ₹10,000 prize pool shared among the winners by their ranking, and free entry. Tap Enter with your email: Weybig emails you a 6-digit code, you type it, and you are entered. Use the email you registered with on weybig.com. Dates and rules are emailed to everyone who enters. To leave, tap Withdraw."
+      "title": "Competitions: register, see your team, withdraw",
+      "body": "There are three competitions: the Weybig Hackathon, the Weybig Marketing Competition and the 6 or 7 Race. Each has its own registration. Register on weybig.com: open the competition in the Competitions tab and tap Register on weybig.com. Then, in the app, tap Sign in with my email and use the same email you registered with (or the email your team leader added for you). The competition page then shows your registration, your team and its members. The team leader can tap Withdraw; a team member can tap Leave the team (decline) to come off the team. To take part again after withdrawing, register again on weybig.com. Dates, rules and round 1 are announced in the app, by email and on Instagram @weybig12."
     },
     {
       "id": "resources",

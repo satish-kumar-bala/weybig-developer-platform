@@ -132,6 +132,42 @@ class DynamoStore:
         return [self._plain(i) for i in items if not (i.get("expires") and int(i["expires"]) < now())]
 
 
+class MemorySignups:
+    """The website sign-up list (one key `pk`), kept in memory for the local server and tests."""
+
+    def __init__(self):
+        self.items = {}
+
+    def get(self, pk):
+        item = self.items.get(pk)
+        return dict(item) if item else None
+
+    def put(self, item):
+        self.items[item["pk"]] = dict(item)
+
+    def delete(self, pk):
+        self.items.pop(pk, None)
+
+
+class DynamoSignups:
+    """The website sign-up list table (scouter-waitlist): partition key `pk` only. The website owns the rows;
+    the app only reads a person's own registration and records a withdrawal or a member leaving."""
+
+    def __init__(self, table):
+        import boto3
+        self.table = boto3.resource("dynamodb").Table(table)
+
+    def get(self, pk):
+        item = self.table.get_item(Key={"pk": pk}).get("Item")
+        return DynamoStore._plain(item) if item else None
+
+    def put(self, item):
+        self.table.put_item(Item=item)
+
+    def delete(self, pk):
+        self.table.delete_item(Key={"pk": pk})
+
+
 # ── email ───────────────────────────────────────────────────────────────────
 class LogMailer:
     """Local and test mailer: keeps the last code per address instead of sending."""
@@ -307,8 +343,9 @@ class Accounts(WorkMailbox):
     or to enter a competition, and both need the email.
     """
 
-    def __init__(self, store, mailer, google_client_ids=()):
+    def __init__(self, store, mailer, google_client_ids=(), signups=None):
         self.store, self.mailer, self.google_client_ids = store, mailer, tuple(google_client_ids)
+        self.signups = signups if signups is not None else MemorySignups()
 
     def count(self, what):
         """Monthly usage counters for the cost report (one small write each)."""
@@ -510,6 +547,79 @@ class Accounts(WorkMailbox):
         self.store.delete("COMP#" + comp_id, "USER#" + caller["user"])
         return {"withdrawn": comp_id}
 
+
+    # registrations made on weybig.com (13-Dec-2026: people register on the website, not in the app;
+    # in the app the same verified email shows the registration and can withdraw, leave a team or decline)
+    @staticmethod
+    def _competitions():
+        import weybig_catalog
+        return weybig_catalog.overview()["competitions"]
+
+    def _event_ids(self):
+        return [c["id"] for c in self._competitions()]
+
+    def _found(self, comp_id, email):
+        """(role, leader row) for this email in one competition's website list, or (None, None)."""
+        lead = self.signups.get(f"{comp_id}#EMAIL#{email}")
+        if lead:
+            return "leader", lead
+        link = self.signups.get(f"{comp_id}#MEMBER#{email}")
+        if link and link.get("leader"):
+            lead = self.signups.get(f"{comp_id}#EMAIL#{link['leader']}")
+            if lead and any(m.get("email") == email for m in (lead.get("team") or {}).get("members") or []):
+                return "member", lead
+        return None, None
+
+    def registrations(self, caller):
+        profile = self._profile(caller["user"])
+        email = profile.get("email", "")
+        if not email:
+            raise ApiError(403, "Add your email first. Use the same email you registered with on weybig.com.")
+        names = {c["id"]: c["name"] for c in self._competitions()}
+        out = []
+        for comp_id in self._event_ids():
+            role, lead = self._found(comp_id, email)
+            if not lead:
+                continue
+            team = lead.get("team") or {}
+            out.append({
+                "competition": comp_id, "name": names.get(comp_id, comp_id), "role": role,
+                "status": "withdrawn" if lead.get("withdrawn") else "registered",
+                "confirmed": bool(lead.get("verified")), "number": lead.get("position", 0),
+                "team": team.get("name", ""),
+                "leader": lead.get("firstName", "") if role == "member" else "",
+                "members": [m.get("name", "") for m in team.get("members") or []],
+                "registered": lead.get("createdAt", ""),
+            })
+        self.count("registration_checks")
+        return {"email": email, "registrations": out}
+
+    def leave_registration(self, caller, comp_id):
+        """The team leader withdraws the whole registration; a team member leaves the team (= declines)."""
+        if caller["kind"] != "app":
+            raise ApiError(403, "Withdraw from the Weybig Developer app, not from an agent.")
+        if comp_id not in self._event_ids():
+            raise ApiError(404, f"No competition with id {comp_id!r}.")
+        email = self._profile(caller["user"]).get("email", "")
+        role, lead = self._found(comp_id, email)
+        if not lead:
+            raise ApiError(404, "There is no registration with your email for that competition.")
+        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        if role == "leader":
+            if lead.get("withdrawn"):
+                return {"competition": comp_id, "done": "withdrawn", "already": True}
+            lead.update({"withdrawn": True, "withdrawnAt": stamp, "withdrawnVia": "app", "updatedAt": stamp})
+            self.signups.put(lead)
+            self.count("withdrawals")
+            return {"competition": comp_id, "done": "withdrawn", "already": False}
+        team = dict(lead.get("team") or {})
+        team["members"] = [m for m in team.get("members") or [] if m.get("email") != email]
+        lead.update({"team": team, "updatedAt": stamp})
+        self.signups.put(lead)
+        self.signups.delete(f"{comp_id}#MEMBER#{email}")
+        self.count("team_leaves")
+        return {"competition": comp_id, "done": "left_team", "already": False}
+
     # the participant behind a key
     def me(self, caller):
         profile = self._profile(caller["user"])
@@ -560,10 +670,12 @@ class Accounts(WorkMailbox):
 
 
 def from_environment():
-    """AWS: TABLE, BREVO_API_KEY, FROM_EMAIL, GOOGLE_CLIENT_IDS. Locally: in memory, codes printed."""
+    """AWS: TABLE, SIGNUP_TABLE, BREVO_API_KEY, FROM_EMAIL, GOOGLE_CLIENT_IDS. Locally: in memory, codes printed."""
     table = os.environ.get("TABLE")
     store = DynamoStore(table) if table else MemoryStore()
     key, sender = os.environ.get("BREVO_API_KEY"), os.environ.get("FROM_EMAIL")
     mailer = BrevoMailer(key, sender) if key and sender else LogMailer()
     clients = [c for c in os.environ.get("GOOGLE_CLIENT_IDS", "").split(",") if c]
-    return Accounts(store, mailer, clients)
+    signup_table = os.environ.get("SIGNUP_TABLE")
+    signups = DynamoSignups(signup_table) if signup_table else MemorySignups()
+    return Accounts(store, mailer, clients, signups)

@@ -34,6 +34,7 @@ BUDGET = "weybig-developer-monthly"
 BUDGET_USD = "10"
 TOPIC = "weybig-developer-alarms"
 SIGNUP_FUNCTION = "scouter-waitlist"
+SIGNUP_TABLE = "scouter-waitlist"
 DAILY_REQUEST_CEILING = 200000
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -88,12 +89,18 @@ def table_policy(session, account):
         "Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": [
             "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem", "dynamodb:Query", "dynamodb:UpdateItem"],
             "Resource": f"arn:aws:dynamodb:ap-south-1:{account}:table/{TABLE}"}]}))
+    # 14-Dec-2026: read a person's own website registration by email, record a withdrawal or a member leaving.
+    # No Scan and no Query: the app can only fetch exact keys it builds from the caller's verified email.
+    session.client("iam").put_role_policy(RoleName=ROLE, PolicyName="weybig-developer-signups", PolicyDocument=json.dumps({
+        "Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": [
+            "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem"],
+            "Resource": f"arn:aws:dynamodb:ap-south-1:{account}:table/{SIGNUP_TABLE}"}]}))
 
 
 def environment(lam):
     """Copy the Brevo sender settings from the sign-up function, without printing them."""
     source = lam.get_function_configuration(FunctionName=SIGNUP_FUNCTION).get("Environment", {}).get("Variables", {})
-    env = {"TABLE": TABLE, "GOOGLE_CLIENT_IDS": ""}
+    env = {"TABLE": TABLE, "SIGNUP_TABLE": SIGNUP_TABLE, "GOOGLE_CLIENT_IDS": ""}
     for name in ("BREVO_API_KEY", "FROM_EMAIL"):
         if source.get(name):
             env[name] = source[name]

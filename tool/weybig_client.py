@@ -152,3 +152,9 @@ def enter(competition):
 
 def entries():
     return call("GET", "/me/entries", signed_in=True)
+
+
+# Registrations made on weybig.com, found by the account's verified email (read-only for agents:
+# withdrawing, leaving a team or declining is done in the app by the participant).
+def registrations():
+    return call("GET", "/me/registrations", signed_in=True)

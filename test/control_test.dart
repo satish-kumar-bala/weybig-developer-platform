@@ -123,16 +123,19 @@ void main() {
           expect((competitions['competitions'] as List).map((c) => c['id']), [
             'hackathon',
             'marketing-competition',
+            'six-or-seven-race',
           ]);
-          expect(competitions['competitions'][0]['entered'], isFalse);
+          expect(competitions['competitions'][0]['registered'], isFalse);
           final chosen = await action(['choose', 'marketing-competition']);
           expect(chosen['id'], 'marketing-competition');
-          expect(chosen['entered'], isFalse);
-          // The test host has no browser, so the address is offered instead.
+          expect(chosen['registered'], isFalse);
+          expect(chosen['signedIn'], isFalse);
+          // Registration is on weybig.com. The test host has no browser, so
+          // the address is offered instead.
           expect(
             (await action([
               'choose',
-              'details-marketing-competition',
+              'register-marketing-competition',
             ]))['message'],
             startsWith(
               'Could not open https://weybig.com/marketing-competition',
@@ -140,14 +143,14 @@ void main() {
           );
           await action(['back']);
           await action(['choose', 'hackathon']);
-          // Entering asks for the email first (the account screen opens).
-          final asked = await action(['choose', 'enter-hackathon']);
+          // Seeing a registration asks for the same email first.
+          final asked = await action(['choose', 'signin-hackathon']);
           expect(asked['screen'], 'account');
           expect(asked['purpose'], contains('Weybig Hackathon'));
           await action(['back']);
           expect(
             (await action(['state']))['message'],
-            'An email is needed to enter.',
+            'Sign in with your email to see it.',
           );
           await action(['back']);
           await action(['choose', 'marketing']);

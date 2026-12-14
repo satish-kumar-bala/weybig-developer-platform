@@ -51,7 +51,7 @@ class AgentApi(unittest.TestCase):
                                  "weybig_app_state", "weybig_app_action", "weybig_app_screenshot",
                                  "weybig_login", "weybig_login_finish", "weybig_me", "weybig_agents",
                                  "weybig_disconnect", "weybig_logout", "weybig_cost", "weybig_work",
-                                 "weybig_work_change", "weybig_enter", "weybig_entries"})
+                                 "weybig_work_change", "weybig_enter", "weybig_entries", "weybig_registrations"})
         self.assertEqual(replies[3]["error"]["code"], -32601)
         self.assertEqual(replies[4]["result"], {})
         self.assertNotIn(None, replies)  # notification got no reply
@@ -61,7 +61,7 @@ class AgentApi(unittest.TestCase):
         self.assertEqual(overview["sections"]["marketing"], 15)
         self.assertEqual(overview["sections"]["basics"], 15)
         self.assertEqual({lab["lab"] for lab in overview["labs"]}, {"retrieval", "automation", "ads"})
-        self.assertEqual([c["id"] for c in overview["competitions"]], ["hackathon", "marketing-competition"])
+        self.assertEqual([c["id"] for c in overview["competitions"]], ["hackathon", "marketing-competition", "six-or-seven-race"])
         topic = json.loads(call("weybig_get", {"section": "marketing", "id": "ads"})["content"][0]["text"])
         self.assertIn("Meta Ad Library", [t["name"] for t in topic["tools"]])
         self.assertTrue(topic["task"])

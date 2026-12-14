@@ -158,7 +158,7 @@ class CatalogPageState extends State<CatalogPage> {
       choice = entry!['answer'];
     }
     workChanged.addListener(reloadWork);
-    if (widget.section == 'competitions') loadEntries();
+    if (widget.section == 'competitions') loadRegistrations();
   }
 
   void reloadWork() {
@@ -217,8 +217,8 @@ class CatalogPageState extends State<CatalogPage> {
             'id': c['id'],
             'name': c['name'],
             'status': c['status'],
-            'entered': widget.prefs.getString('entered.${c['id']}') != null,
-            'email': widget.prefs.getString('entered.${c['id']}'),
+            'registered': registration(c['id']) != null,
+            'registration': registration(c['id']),
           },
       ],
     if (entry != null) 'paused': widget.prefs.getBool('paused.$key') ?? false,
@@ -243,8 +243,9 @@ class CatalogPageState extends State<CatalogPage> {
       'id': entry!['id'],
       'status': entry!['status'],
       'facts': entry!['facts'],
-      'entered': widget.prefs.getString('entered.${entry!['id']}') != null,
-      'email': widget.prefs.getString('entered.${entry!['id']}'),
+      'registered': registration(entry!['id']) != null,
+      'registration': registration(entry!['id']),
+      'signedIn': accountKey != null,
     },
     if (entry case final e? when widget.section != 'competitions') ...{
       'id': e['id'],
@@ -435,7 +436,7 @@ class CatalogPageState extends State<CatalogPage> {
       'Pick a topic, run a sample and change one thing to see what happens.',
     'challenges' =>
       'Build a project and save your draft. Enter live events in Competitions.',
-    'competitions' => 'Choose a competition to see the details and enter.',
+    'competitions' => 'Choose a competition to see the details and your registration.',
     _ => 'Answers about labs, free resources, problems and contact.',
   };
 
@@ -561,87 +562,91 @@ class CatalogPageState extends State<CatalogPage> {
 
   String? get accountKey => widget.prefs.getString('account.key');
 
-  /// The phone remembers entries; the account is asked only when one exists.
-  Future<void> loadEntries() async {
+  /// A registration made on weybig.com for one competition, as last read
+  /// from Weybig (the phone keeps the last answer for offline use).
+  Map<String, dynamic>? registration(String id) {
+    final raw = widget.prefs.getString('reg.$id');
+    return raw == null ? null : Map<String, dynamic>.from(jsonDecode(raw));
+  }
+
+  bool get checked => widget.prefs.getString('reg.checkedEmail') != null;
+
+  /// Since 13-Dec-2026 people register on weybig.com; the app finds the
+  /// registration by the same verified email (leader or team member).
+  Future<void> loadRegistrations() async {
     final key = accountKey;
     if (key == null) return;
     try {
-      final result = await callApi('GET', '/me/entries', key: key);
-      final email = widget.prefs.getString('account.email') ?? '';
-      final entered = {for (final e in result['entries']) e['competition']};
+      final result = await callApi('GET', '/me/registrations', key: key);
+      final found = {
+        for (final r in result['registrations']) r['competition'] as String: r,
+      };
       for (final c in widget.catalog.competitions) {
-        if (entered.contains(c['id'])) {
-          await widget.prefs.setString('entered.${c['id']}', email);
+        final r = found[c['id']];
+        if (r == null) {
+          await widget.prefs.remove('reg.${c['id']}');
         } else {
-          await widget.prefs.remove('entered.${c['id']}');
+          await widget.prefs.setString('reg.${c['id']}', jsonEncode(r));
         }
       }
+      await widget.prefs.setString('reg.checkedEmail', result['email']);
       if (mounted) setState(() {});
     } catch (_) {
       /* Offline: show what the phone remembers. */
     }
   }
 
-  Future<void> enterCompetition(Entry c) async {
-    if (writing) return;
+  Future<void> signInToSee(Entry c) async {
     if (accountKey == null) {
       await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => AccountPage(
             prefs: widget.prefs,
-            purpose: 'Add your email to enter ${c['name']}.',
+            purpose:
+                'Use the email you registered with on weybig.com to see your '
+                '${c['name']} registration.',
           ),
         ),
       );
       if (!mounted) return;
       if (accountKey == null) {
-        setState(() => message = 'An email is needed to enter.');
+        setState(() => message = 'Sign in with your email to see it.');
         return;
       }
     }
-    setState(() => writing = true);
-    var status = '';
-    try {
-      final result = await callApi(
-        'POST',
-        '/me/entries',
-        body: {'competition': c['id']},
-        key: accountKey,
-      );
-      await widget.prefs.setString('entered.${c['id']}', result['email']);
-      status = result['already'] == true
-          ? 'You have already entered ${c['name']}.'
-          : 'You have entered ${c['name']} as ${result['email']}.';
-    } on ApiFailure catch (error) {
-      status = error.message;
-    } catch (_) {
-      status = 'Could not reach Weybig. Check your internet and try again.';
-    }
-    if (mounted) {
-      setState(() {
-        writing = false;
-        message = status;
-      });
-    }
+    await loadRegistrations();
   }
 
-  Future<void> withdraw(Entry c) async {
+  /// The team leader withdraws the registration; a team member leaves the
+  /// team (this is also how an invitation is declined).
+  Future<void> leave(Entry c, Map<String, dynamic> r) async {
+    final leader = r['role'] == 'leader';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
-        title: Text('Withdraw from ${c['name']}?'),
-        content: const Text('You can enter again while entries are open.'),
+        title: Text(
+          leader
+              ? 'Withdraw from ${c['name']}?'
+              : 'Leave the team${r['team'] != '' ? ' ${r['team']}' : ''}?',
+        ),
+        content: Text(
+          leader
+              ? 'Your whole registration is withdrawn. You can register again '
+                    'on weybig.com while registrations are open.'
+              : 'You are taken off this team for ${c['name']}. The team '
+                    'leader can add you again.',
+        ),
         actions: [
           TextButton(
             key: const ValueKey('pick-cancel'),
             onPressed: () => Navigator.pop(d, false),
-            child: const Text('Stay entered'),
+            child: const Text('Stay'),
           ),
           FilledButton(
             key: const ValueKey('pick-confirm'),
             onPressed: () => Navigator.pop(d, true),
-            child: const Text('Withdraw'),
+            child: Text(leader ? 'Withdraw' : 'Leave the team'),
           ),
         ],
       ),
@@ -650,9 +655,15 @@ class CatalogPageState extends State<CatalogPage> {
     setState(() => writing = true);
     var status = '';
     try {
-      await callApi('DELETE', '/me/entries/${c['id']}', key: accountKey);
-      await widget.prefs.remove('entered.${c['id']}');
-      status = 'You have withdrawn from ${c['name']}.';
+      final result = await callApi(
+        'DELETE',
+        '/me/registrations/${c['id']}',
+        key: accountKey,
+      );
+      status = result['done'] == 'left_team'
+          ? 'You have left the team for ${c['name']}.'
+          : 'You have withdrawn from ${c['name']}.';
+      await loadRegistrations();
     } on ApiFailure catch (error) {
       status = error.message;
     } catch (_) {
@@ -665,6 +676,13 @@ class CatalogPageState extends State<CatalogPage> {
       });
     }
   }
+
+  String registeredLabel(Map<String, dynamic>? r) => switch (r) {
+    null => '',
+    {'status': 'withdrawn'} => 'Withdrawn',
+    {'role': 'member'} => 'In a team',
+    _ => 'Registered',
+  };
 
   List<Widget> competitionsPage(TextTheme theme) => [
     PageBanner(sectionName, sectionCaption, sectionIcon, dark: purple),
@@ -678,65 +696,34 @@ class CatalogPageState extends State<CatalogPage> {
         child: ListTile(
           key: ValueKey('pick-${c['id']}'),
           contentPadding: const EdgeInsets.all(14),
-          leading: Icon(
-            c['section'] == 'marketing'
-                ? Icons.campaign_outlined
-                : Icons.lightbulb_outline,
-          ),
+          leading: Icon(switch (c['section']) {
+            'marketing' => Icons.campaign_outlined,
+            'race' => Icons.directions_run,
+            _ => Icons.lightbulb_outline,
+          }),
           title: Text(c['name'], style: theme.titleMedium),
           subtitle: Text(
-            widget.prefs.getString('entered.${c['id']}') != null
-                ? 'Entered · ${c['status']}'
-                : c['status'],
+            [
+              registeredLabel(registration(c['id'])),
+              c['status'],
+            ].where((t) => t.isNotEmpty).join(' · '),
           ),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => openEntry(c),
         ),
       ),
-  ];
-
-  /// One competition: details, then entering with the email. Submissions,
-  /// tracking and results will be added below the entry.
-  List<Widget> competitionPage(Entry c, TextTheme theme) => [
-    const SizedBox(height: 4),
+    const SizedBox(height: 14),
     Card(
-      color: lime,
       elevation: 0,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(c['status'], style: theme.labelLarge),
-            Text(c['name'], style: theme.titleLarge),
-            const SizedBox(height: 4),
-            Text(c['summary']),
-            const SizedBox(height: 8),
-            for (final fact in c['facts']) Text('• $fact'),
-            const SizedBox(height: 10),
-            if (widget.prefs.getString('entered.${c['id']}')
-                case final email?) ...[
-              Text('Entered as $email', style: theme.titleMedium),
-              TextButton(
-                key: ValueKey('pick-withdraw-${c['id']}'),
-                onPressed: writing ? null : () => withdraw(c),
-                child: const Text('Withdraw'),
-              ),
-            ] else
-              FilledButton.icon(
-                key: ValueKey('pick-enter-${c['id']}'),
-                onPressed: writing ? null : () => enterCompetition(c),
-                icon: const Icon(Icons.how_to_reg),
-                label: const Text('Enter with your email'),
-              ),
-            TextButton.icon(
-              key: ValueKey('pick-details-${c['id']}'),
-              onPressed: () => openAddress(c['url']),
-              icon: const Icon(Icons.open_in_new),
-              label: const Text('Details on weybig.com'),
-            ),
-          ],
+      child: ListTile(
+        key: const ValueKey('pick-instagram'),
+        leading: const Icon(Icons.photo_camera_outlined),
+        title: const Text('Follow @weybig12 on Instagram'),
+        subtitle: const Text(
+          'News, dates and the 6 or 7 Race clue hints. YouTube coming soon.',
         ),
+        trailing: const Icon(Icons.open_in_new),
+        onTap: () => openAddress('https://www.instagram.com/weybig12/'),
       ),
     ),
     if (message.isNotEmpty)
@@ -744,12 +731,124 @@ class CatalogPageState extends State<CatalogPage> {
         padding: const EdgeInsets.only(top: 12),
         child: Text(message, semanticsLabel: message),
       ),
-    if (widget.prefs.getString('entered.${c['id']}') != null) ...[
-      const SizedBox(height: 18),
-      Text('What happens next', style: theme.titleMedium),
-      const Text('The date and rules are emailed to everyone who enters.'),
-    ],
   ];
+
+  /// One competition: details, how to register (on weybig.com) and the
+  /// person's own registration. Rounds, submissions and results come below.
+  List<Widget> competitionPage(Entry c, TextTheme theme) {
+    final r = registration(c['id']);
+    final email = widget.prefs.getString('reg.checkedEmail');
+    return [
+      const SizedBox(height: 4),
+      Card(
+        color: lime,
+        elevation: 0,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(c['status'], style: theme.labelLarge),
+              Text(c['name'], style: theme.titleLarge),
+              const SizedBox(height: 4),
+              Text(c['summary']),
+              const SizedBox(height: 8),
+              for (final fact in c['facts']) Text('• $fact'),
+              const SizedBox(height: 10),
+              if (r == null || r['status'] == 'withdrawn')
+                FilledButton.icon(
+                  key: ValueKey('pick-register-${c['id']}'),
+                  onPressed: () => openAddress(c['url']),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('Register on weybig.com'),
+                )
+              else
+                TextButton.icon(
+                  key: ValueKey('pick-details-${c['id']}'),
+                  onPressed: () => openAddress(c['url']),
+                  icon: const Icon(Icons.open_in_new),
+                  label: const Text('Details on weybig.com'),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 18),
+      Text('Your registration', style: theme.titleMedium),
+      const SizedBox(height: 6),
+      if (accountKey == null) ...[
+        const Text(
+          'Registered on weybig.com? Sign in with the same email to see your '
+          'registration and your team here.',
+        ),
+        TextButton.icon(
+          key: ValueKey('pick-signin-${c['id']}'),
+          onPressed: writing ? null : () => signInToSee(c),
+          icon: const Icon(Icons.mail_outline),
+          label: const Text('Sign in with my email'),
+        ),
+      ] else if (r == null)
+        Text(
+          checked
+              ? 'No registration for ${c['name']} with $email. Register on '
+                    'weybig.com with this email, or ask your team leader to '
+                    'add this email to the team.'
+              : 'Checking…',
+        )
+      else
+        Card(
+          elevation: 0,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r['status'] == 'withdrawn'
+                      ? 'Withdrawn'
+                      : r['role'] == 'member'
+                      ? 'You are in ${r['leader']}\'s team'
+                      : 'Registered${r['number'] != 0 ? ' · #${r['number']}' : ''}',
+                  style: theme.titleMedium,
+                ),
+                if (r['team'] != '') Text('Team: ${r['team']}'),
+                if ((r['members'] as List).isNotEmpty)
+                  Text('Members: ${(r['members'] as List).join(', ')}'),
+                Text('Email: $email'),
+                if (r['confirmed'] != true && r['role'] == 'leader')
+                  const Text(
+                    'Not confirmed yet: open the email from Weybig and press '
+                    'the confirm link.',
+                  ),
+                if (r['status'] != 'withdrawn')
+                  TextButton(
+                    key: ValueKey('pick-leave-${c['id']}'),
+                    onPressed: writing ? null : () => leave(c, r),
+                    child: Text(
+                      r['role'] == 'member'
+                          ? 'Leave the team (decline)'
+                          : 'Withdraw',
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      if (message.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(message, semanticsLabel: message),
+        ),
+      if (r != null && r['status'] != 'withdrawn') ...[
+        const SizedBox(height: 18),
+        Text('What happens next', style: theme.titleMedium),
+        const Text(
+          'The date, rules and round 1 are announced here, by email and on '
+          'Instagram @weybig12.',
+        ),
+      ],
+    ];
+  }
 
   List<Widget> listPage(TextTheme theme) {
     return [

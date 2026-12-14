@@ -258,7 +258,7 @@ class Accounts(unittest.TestCase):
             self.assertEqual(self.cli(env, "work", "pause", "marketing", "social").returncode, 0)
             self.assertEqual(json.loads(self.cli(env, "enter", "hackathon").stdout)["entered"], "Weybig Hackathon")
             self.assertEqual(len(json.loads(self.cli(env, "entries").stdout)["entries"]), 1)
-            self.assertEqual(len(json.loads(self.cli(env, "competitions").stdout)), 2)
+            self.assertEqual(len(json.loads(self.cli(env, "competitions").stdout)), 3)
             pending = json.loads(self.cli(env, "work").stdout)["pending"]
             self.assertEqual([c["type"] for c in pending], ["complete", "draft", "pause"])
             self.assertEqual(self.cli(env, "logout").returncode, 0)
@@ -309,3 +309,76 @@ class Accounts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WebsiteRegistrations(Accounts):
+    """Since 13-Dec-2026 people register on weybig.com; in the app the same verified email shows the
+    registration, and can withdraw (team leader) or leave the team (a member, = decline)."""
+
+    def setUp(self):
+        self.signups = weybig_api._ACCOUNTS.signups
+        self.signups.items.clear()
+
+    def website_row(self, comp, email, members=(), **extra):
+        row = {"pk": f"{comp}#EMAIL#{email}", "product": comp, "email": email, "firstName": "Asha",
+               "position": 7, "verified": True, "createdAt": "2026-12-13T10:00:00Z",
+               "team": {"name": "Byte Club", "members": [{"name": n, "email": e} for n, e in members]}, **extra}
+        self.signups.put(row)
+        for _, e in members:
+            if e:
+                self.signups.put({"pk": f"{comp}#MEMBER#{e}", "leader": email, "product": comp})
+        return row
+
+    def test_leader_sees_and_withdraws(self):
+        self.website_row("hackathon", "lead1@example.com", [("Ravi", "ravi1@example.com")])
+        key = self.sign_in("lead1@example.com")
+        status, body, _ = self.call("GET", "/me/registrations", key=key)
+        self.assertEqual(status, 200, body)
+        [r] = body["registrations"]
+        self.assertEqual((r["competition"], r["role"], r["status"], r["team"], r["members"], r["number"]),
+                         ("hackathon", "leader", "registered", "Byte Club", ["Ravi"], 7))
+        status, body, _ = self.call("DELETE", "/me/registrations/hackathon", key=key)
+        self.assertEqual((status, body["done"], body["already"]), (200, "withdrawn", False))
+        row = self.signups.get("hackathon#EMAIL#lead1@example.com")
+        self.assertTrue(row["withdrawn"])
+        self.assertEqual(row["team"]["name"], "Byte Club")  # nothing else changed on the website row
+        self.assertEqual(self.call("GET", "/me/registrations", key=key)[1]["registrations"][0]["status"], "withdrawn")
+        self.assertTrue(self.call("DELETE", "/me/registrations/hackathon", key=key)[1]["already"])
+
+    def test_member_sees_team_and_leaves(self):
+        self.website_row("six-or-seven-race", "lead2@example.com",
+                         [("Meera", "meera2@example.com"), ("Kiran", "kiran2@example.com")])
+        key = self.sign_in("meera2@example.com")
+        [r] = self.call("GET", "/me/registrations", key=key)[1]["registrations"]
+        self.assertEqual((r["competition"], r["role"], r["leader"], r["name"]),
+                         ("six-or-seven-race", "member", "Asha", "The 6 or 7 Race"))
+        status, body, _ = self.call("DELETE", "/me/registrations/six-or-seven-race", key=key)
+        self.assertEqual((status, body["done"]), (200, "left_team"))
+        row = self.signups.get("six-or-seven-race#EMAIL#lead2@example.com")
+        self.assertEqual([m["name"] for m in row["team"]["members"]], ["Kiran"])
+        self.assertFalse(row.get("withdrawn"))
+        self.assertIsNone(self.signups.get("six-or-seven-race#MEMBER#meera2@example.com"))
+        self.assertEqual(self.call("GET", "/me/registrations", key=key)[1]["registrations"], [])
+
+    def test_each_competition_is_separate(self):
+        self.website_row("hackathon", "both3@example.com")
+        self.website_row("marketing-competition", "both3@example.com")
+        key = self.sign_in("both3@example.com")
+        got = {r["competition"] for r in self.call("GET", "/me/registrations", key=key)[1]["registrations"]}
+        self.assertEqual(got, {"hackathon", "marketing-competition"})
+        self.call("DELETE", "/me/registrations/marketing-competition", key=key)
+        self.assertFalse(self.signups.get("hackathon#EMAIL#both3@example.com").get("withdrawn"))
+
+    def test_no_registration_and_stale_member_link(self):
+        key = self.sign_in("nobody4@example.com")
+        self.assertEqual(self.call("GET", "/me/registrations", key=key)[1]["registrations"], [])
+        self.assertEqual(self.call("DELETE", "/me/registrations/hackathon", key=key)[0], 404)
+        self.assertEqual(self.call("DELETE", "/me/registrations/not-a-thing", key=key)[0], 404)
+        # a member link whose leader later removed them from the team counts for nothing
+        self.website_row("hackathon", "lead5@example.com")
+        self.signups.put({"pk": "hackathon#MEMBER#gone5@example.com", "leader": "lead5@example.com"})
+        key = self.sign_in("gone5@example.com")
+        self.assertEqual(self.call("GET", "/me/registrations", key=key)[1]["registrations"], [])
+
+    def test_needs_sign_in(self):
+        self.assertEqual(self.call("GET", "/me/registrations")[0], 401)

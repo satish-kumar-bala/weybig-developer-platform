@@ -78,9 +78,12 @@ Account, coding agents, work and competitions (no sign-in to use the app; email 
 | (agent) see the phone's work | `work` | `GET /v1/me/work` | `weybig_work` |
 | (agent) answer, draft, pause, resume, delete | `work answer|draft|pause|resume|delete ...` | `POST /v1/me/inbox` | `weybig_work_change` |
 | Competitions tab | `choose competitions`; `competitions` | (catalog) | `weybig_overview` |
-| Enter with your email | `choose enter-<id>`; `enter <id>` | `POST /v1/me/entries` | `weybig_enter` |
-| Entered as ..., entries | `entries` | `GET /v1/me/entries` | `weybig_entries` |
-| Withdraw, confirm | `choose withdraw-<id>`, `choose confirm` | `DELETE /v1/me/entries/{id}` (app key only) | `weybig_app_action` |
+| Register on weybig.com (opens the page) | `choose register-<id>` | - (registration is on the website) | - |
+| Sign in with my email to see it | `choose signin-<id>` | `POST /v1/auth/email/start`, `/verify` | `weybig_login` |
+| Your registration (leader or member, team, members, registered / withdrawn) | `registrations` | `GET /v1/me/registrations` | `weybig_registrations` |
+| Withdraw (leader) / Leave the team (member, = decline), confirm | `choose leave-<id>`, `choose confirm` | `DELETE /v1/me/registrations/{id}` (app key only) | `weybig_app_action` |
+| Follow @weybig12 on Instagram | `choose instagram` | - | - |
+| Older in-app entries (kept for old app versions) | `enter <id>`, `entries` | `POST`/`GET /v1/me/entries` | `weybig_enter`, `weybig_entries` |
 | Details on weybig.com | `choose details-<id>` | (link) | `weybig_app_action` |
 | Staff: cost and usage | `cost [--month YYYY-MM]` | (owner page, later) | `weybig_cost` |
 
